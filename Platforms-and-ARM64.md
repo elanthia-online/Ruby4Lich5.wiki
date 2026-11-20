@@ -1,0 +1,135 @@
+# Platforms and ARM64
+
+*`config/platforms.json`, [`docs/PLATFORM-GENESIS.md`](https://github.com/elanthia-online/Ruby4Lich5/blob/main/docs/PLATFORM-GENESIS.md),
+planner issue [#62](https://github.com/elanthia-online/Ruby4Lich5/issues/62).
+Status as of 2026-11-20.*
+
+## Supported platforms
+
+| | `x64-mingw-ucrt` | `aarch64-mingw-ucrt` |
+|---|---|---|
+| Who | 64-bit Windows Ruby (almost everyone) | Native Windows-on-ARM Ruby |
+| CI runner | `windows-latest` | `windows-11-arm` |
+| MSYS2 env | `UCRT64` (gcc, `mingw-w64-ucrt-x86_64-*`) | `CLANGARM64` (clang, `mingw-w64-clang-aarch64-*`) |
+| Toolchain | `gcc.exe`, `mingw32-make.exe`, `pkg-config.exe`, `objdump.exe` | `clang.exe`, `mingw32-make.exe`, `pkgconf.exe`, `llvm-objdump.exe` |
+| RubyInstaller asset | `rubyinstaller-<ver>-x64.7z` | `rubyinstaller-<ver>-arm.7z` |
+| Production tag | `R4L5-gem-bundle-x64-mingw-ucrt` | `R4L5-gem-bundle-aarch64-mingw-ucrt` |
+| Manifest | **live**, read by default | **live since 2026-11-19**, opt-in only |
+| Installer | `Ruby4Lich5.exe` | **none yet** |
+| Clients checked | all registered (14) | `v5_25_0` (soak) + `ranged` |
+| `self_build_equivalent` | ox, curses | ox, curses, sqlite3 |
+
+Every platform-aware workflow takes a `platform` input that must be a row of
+`config/platforms.json`. x64 is the default, and its names are byte-identical to the
+pre-ARM era.
+
+---
+
+## Why ARM64 needs its own build
+
+- RubyInstaller ships ARM64 builds (`rubyinstaller-4.0.9-1-arm.7z`).
+- **rubygems.org has no `aarch64-mingw-ucrt` binaries** for sqlite3, ox, curses, glib2, gtk3
+  and friends. Every native unit is built from source on ARM with MSYS2 `clangarm64` and
+  vendored DLLs.
+- sqlite3 is built (not passed through) on ARM, with a **parity check** against upstream's
+  x64 gem.
+- Before this work, Lich 5.24.0 on native ARM Ruby failed at startup with
+  `manifest has no target for Ruby 4.0 on aarch64-mingw-ucrt`. lich-5#2309 added a stopgap
+  that falls back to a plain missing-gem check: no version enforcement, no self-repair.
+
+## Genesis
+
+A platform's **first** manifest has no predecessor to compare against, so the ordinary path
+refuses ("Accepted predecessor acquisition failed"). **Genesis** is the explicit,
+administrator-gated path for exactly that case.
+
+### Prerequisites
+- Every startup client the platform's scope names is registered.
+- `config/gem-lifecycle.json` has **no** unit rules or ranges. They need predecessor bytes.
+- The `r4l5-recovery-promotion` environment has exactly one required-reviewers rule naming
+  administrator **users**.
+
+### Steps (as run for aarch64 on 2026-11-18/19)
+1. **Publish:** factory with `platform=aarch64-mingw-ucrt`, `genesis=true`, `publish=true`,
+   blank `accepted-candidate-tag`, and `lich5-commit` = the v5.25.0 commit.
+   - Run 44416075824 → candidate `R4L5-gem-bundle-aarch64-mingw-ucrt-candidate-44416075824-1`.
+2. **Inspect:** `mode=inspect`, `genesis=true`. Only `ranged` recovers; `current`/`oldest`
+   write skip markers. `live_sha256` must be `absent`. Record the x64 digest too.
+   - Run 44419667462.
+3. **Promote:** `mode=promote`, `genesis=true`, the same hashes, `live-sha256=absent`,
+   `genesis-confirm=R4L5-gem-bundle-aarch64-mingw-ucrt`. Approve the deployment.
+   **Never re-run any failed job of a genesis dispatch.** Approval is accepted on the first
+   attempt only.
+   - Run 44421060957 → manifest `sha256:a19e327bf970a96c348f18579684ede81f4a7c67704579662ba899c24e88d865`.
+4. **Read back** the release asset digest and the public download. Both must equal
+   `candidate_sha256`.
+5. **Confirm x64 is untouched**: its digest is unchanged.
+
+Gates include:
+- admin + default branch;
+- the environment reviewer check;
+- the production release, bare tag and drafts all absent (re-checked right before the write);
+- a genesis-shaped plan (`genesis: true`, `live_sha256: absent`, no rollback);
+- full `self_build_equivalent` eligibility;
+- recovery receipts carrying the plan's `change_sha256`;
+- a recorded first-attempt approval;
+- an exact case-sensitive `genesis-confirm`.
+
+After genesis, the platform uses the ordinary path (`genesis=false`). **Every aarch64 GitHub
+artifact downloads from the genesis candidate prerelease. Never delete it.**
+
+Failure recovery is detailed in `docs/PLATFORM-GENESIS.md` § Failure recovery. The key
+point: `gh release create` isn't atomic, so inspect what exists (release, draft, bare tag)
+before retrying.
+
+---
+
+## ARM64 roadmap (#62)
+
+| Item | What | Status |
+|---|---|---|
+| R1-R3 | Parameterize workflows by platform | done (#63, #64, #66) |
+| R4-R5 | ARM runner + aarch64 build lane, GTK DLL closure, clean smoke, sqlite3 parity | done (#72, #77) |
+| — | Per-platform client scopes + receipts | done (#80) |
+| R6 | Genesis path | done (#80-#82, #85, #86) |
+| R6d | Register 5.25.0, aarch64 `soak` | done (#93) |
+| — | **Genesis promotion** | **done 2026-11-19** |
+| **R7** | **Soak** with volunteers | **starting** |
+| L2 (lich-5) | Pick the manifest URL by platform (`Gem::Platform.local`) instead of the hardwired x64 URL | after R7 |
+| L3 (lich-5) | ARM contract lane in lich-5 CI | after R7 |
+| — | Proposer, provenance workflow, pin audit for platform 2 | open |
+| R8 | Release coordinator (#53) | later |
+| — | ARM installer | replaced by the bootstrap installer design (#70) |
+
+### R7 soak: how to help
+
+If you run Lich **5.25.0** on **native ARM64** RubyInstaller, set:
+
+```
+LICH_GEM_MANIFEST_URL=https://github.com/elanthia-online/Ruby4Lich5/releases/download/R4L5-gem-bundle-aarch64-mingw-ucrt/R4L5-gem-manifest.json
+```
+
+Then start Lich normally and report problems on #62. The proposed exit criteria:
+- at least 3 volunteers on different machines, including a fresh and an existing install;
+- 7 clean days each;
+- no repair loop;
+- GTK working;
+- no open ARM-specific recovery bug.
+
+While R7 runs, fixes ship as ordinary aarch64 promotions. When it ends, `v5_25_0` leaves
+`soak`, and lich-5 ships L2 and L3.
+
+### Rollout warning
+
+Once Lich reads the ARM manifest by default (L2), ARM users move from the lenient fallback to
+**full enforcement**. Anyone who hand-installed gems below the accepted floors gets a forced
+repair at the next start. The ARM target must be complete and verified for every unit; never
+publish a partial target.
+
+---
+
+## Linux and macOS
+
+Not scheduled. The README's stance is "Windows first, deliberately". The schema is already
+`platform × ABI`, so Linux/macOS would be new matrix cells, with their own native vendoring
+logic.
