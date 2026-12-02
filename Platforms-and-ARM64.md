@@ -14,7 +14,7 @@ Status as of 2026-11-20.*
 | Toolchain | `gcc.exe`, `mingw32-make.exe`, `pkg-config.exe`, `objdump.exe` | `clang.exe`, `mingw32-make.exe`, `pkgconf.exe`, `llvm-objdump.exe` |
 | RubyInstaller asset | `rubyinstaller-<ver>-x64.7z` | `rubyinstaller-<ver>-arm.7z` |
 | Production tag | `R4L5-gem-bundle-x64-mingw-ucrt` | `R4L5-gem-bundle-aarch64-mingw-ucrt` |
-| Manifest | **live**, read by default | **live since 2026-11-19**, opt-in only |
+| Manifest | **live**, read by default | **live since 2026-11-19**, opt-in only; promoted with x64 since 040.006.009 |
 | Installer | `Ruby4Lich5.exe` | **none yet** |
 | Clients checked | all registered (14) | `v5_25_0` (soak) + `ranged` |
 | `self_build_equivalent` | ox, curses | ox, curses, sqlite3 |
@@ -27,7 +27,7 @@ pre-ARM era.
 
 ## Why ARM64 needs its own build
 
-- RubyInstaller ships ARM64 builds (`rubyinstaller-4.0.9-1-arm.7z`).
+- RubyInstaller ships ARM64 builds (`rubyinstaller-4.0.10-1-arm.7z`).
 - **rubygems.org has no `aarch64-mingw-ucrt` binaries** for sqlite3, ox, curses, glib2, gtk3
   and friends. Every native unit is built from source on ARM with MSYS2 `clangarm64` and
   vendored DLLs.
@@ -75,8 +75,11 @@ Gates include:
 - a recorded first-attempt approval;
 - an exact case-sensitive `genesis-confirm`.
 
-After genesis, the platform uses the ordinary path (`genesis=false`). **Every aarch64 GitHub
-artifact downloads from the genesis candidate prerelease. Never delete it.**
+After genesis, the platform uses the ordinary path (`genesis=false`). Until its first
+ordinary promotion, every GitHub artifact downloads from the genesis candidate prerelease.
+For aarch64 that was 040.006.009 (2026-12-02): it now downloads from
+`R4L5-gem-bundle-aarch64-mingw-ucrt-candidate-46933408785-1`, and the genesis candidate stays
+while that promotion's rollback can be restored. **Never delete either.**
 
 Failure recovery is detailed in `docs/PLATFORM-GENESIS.md` § Failure recovery. The key
 point: `gh release create` isn't atomic, so inspect what exists (release, draft, bare tag)

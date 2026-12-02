@@ -7,7 +7,7 @@
 ```sh
 git clone https://github.com/elanthia-online/Ruby4Lich5.git
 cd Ruby4Lich5
-# Ruby: .ruby-version pins 4.0.9 (rbenv/RubyInstaller/etc.)
+# Ruby: .ruby-version pins 4.0.10 (rbenv/RubyInstaller/etc.)
 bundle install
 ```
 

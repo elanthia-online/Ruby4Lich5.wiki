@@ -132,7 +132,7 @@ It doesn't check the commit SHA against `contract-source.json`.
 
 | lich-5 change | Re-pin needed? |
 |---|---|
-| Only `Gemfile.lock`, scripts, other `lib/` files | **No.** Pass the new commit to the factory. |
+| Only `Gemfile.lock`, scripts, other `lib/` files | **No.** Pass the new commit to the factory. (For a lockfile refresh, re-pinning the fixture's `Gemfile.lock` anyway keeps `contract-source.json` naming what ships, as #103 `8c8ef53` did.) |
 | `lib/runtime_gem_contract.rb`, `dependency_recovery.rb`, `recovery_unit_policy.rb`, `accepted_gem_policy.rb`, `startup_policy_compatibility.rb`, or `lib/archive*.rb` | **Yes.** Otherwise: "selected lich-5 ... differs from the reviewed ..." |
 
 To re-pin (model: `d902476`, "re-pin reviewed Lich consumers to ef9059e"):

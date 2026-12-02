@@ -75,8 +75,10 @@ See [the table](Supported-Lich-Clients#three-kinds-of-pin-dont-mix-them-up).
 
 **Can I delete old candidate releases?**
 Only ones no live manifest (any platform) and no restorable rollback references. Use the
-URL-listing script in `docs/RELEASING.md` → Rules. Never delete the production bundle zip
-or the aarch64 genesis candidate.
+URL-listing script in `docs/RELEASING.md` → Rules. Never delete the production bundle zip,
+the candidates the live manifests download from (since 040.006.009: `...-46932499204-1` and
+`...-46933408785-1`), or one a restorable rollback still names (such as the aarch64 genesis
+candidate).
 
 **Why is `manifest/R4L5-gem-manifest.json` different from what Lich downloads?**
 The checked-in copy lags until the post-release sync PR. Always read the release asset.

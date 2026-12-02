@@ -41,7 +41,7 @@ sqlite3 stays strict at 2.10.2.
   served version stops generation.
 - **Refused on a package another unit member pins exactly** (any `=` clause, judged from the
   resolution lock). A lower installed copy could never resolve with that dependent. Today's
-  exact pins are redis → redis-client, and the Ruby-GNOME `= 4.3.9` pins.
+  exact pins are redis → redis-client, and the Ruby-GNOME `= 4.4.0` pins.
 - Decided once per package name and written on every copy (concurrent-ruby and tzinfo appear
   in several units).
 - The **served-version gate** reruns every supported client with every package served at its

@@ -33,8 +33,9 @@ error names each one and says to install or reinstall Ruby4Lich5.
 | `x64-mingw-ucrt` | RubyInstaller **4.0.0-1** (Ruby 4.0.0) | `4ca3a8a7...` |
 | `aarch64-mingw-ucrt` | RubyInstaller **4.0.0-1** | `32fd28e7...` |
 
-Both ship the same 85 gems. Compared with 4.0.9-1, the floors that differ for gems Lich
-declares are **openssl 4.0.0, resolv 0.7.0, zlib 3.2.2**.
+Both ship the same 85 gems. Compared with the 4.0.10-1 build target, the floors that differ
+for gems Lich declares are **json 2.18.0, openssl 4.0.0, resolv 0.7.0, zlib 3.2.2**. (json
+matched 4.0.9-1; Ruby 4.0.10 moved its default json to 2.18.3.)
 
 The entry is **derived, never hand-written**:
 

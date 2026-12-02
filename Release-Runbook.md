@@ -2,12 +2,13 @@
 
 > **Authoritative version:** [`docs/RELEASING.md`](https://github.com/elanthia-online/Ruby4Lich5/blob/main/docs/RELEASING.md).
 > This page explains the same procedure with context. **Run the commands from the repo
-> document**, which is reviewed and updated with the code. Verified against `72381b4`.
+> document**, which is reviewed and updated with the code. Verified against `be236ac`.
 
 Only repository **administrators** can run these workflows. Releases are **manual** today: the
 `release-installer.yml` coordinator can't run until [#53](https://github.com/elanthia-online/Ruby4Lich5/issues/53)
 lands. Every release so far has used this path. The model runs are recorded in
-[#62](https://github.com/elanthia-online/Ruby4Lich5/issues/62) (040.004.007, 040.005.008).
+[#62](https://github.com/elanthia-online/Ruby4Lich5/issues/62) (040.004.007, 040.005.008) and
+[#101](https://github.com/elanthia-online/Ruby4Lich5/issues/101) (040.006.009, both platforms).
 
 ## Which path?
 
@@ -15,7 +16,8 @@ lands. Every release so far has used this path. The model runs are recorded in
 |---|---|
 | x64 manifest changes (gem bump, minimum, rebuild, Ruby bump) | **Full release**: steps 1-10 |
 | Only installer inputs change (`.iss`, `fetch-lich.ps1`, ...), live manifest unchanged | **[Installer-only release](#installer-only-release)** |
-| aarch64 manifest changes | Steps 1-4 with `platform=aarch64-mingw-ucrt`, then step 9. **No installer, no lich-5 CI window.** |
+| aarch64 manifest changes | Steps 1, 2 and 4 with `platform=aarch64-mingw-ucrt`, then step 9 (step 3 has no aarch64 option). **No installer, no lich-5 CI window.** |
+| A change that reaches both platforms (new RubyInstaller, Ruby-GNOME bump, lich-5 lock refresh) | **Full release for x64, plus the aarch64 steps in the same release.** Promote x64 then aarch64 once both have passed inspect. See `RELEASING.md` § Both platforms. |
 | First manifest for a new platform | **Genesis**; see [Platforms and ARM64](Platforms-and-ARM64#genesis) |
 
 ## Overview
@@ -230,8 +232,12 @@ F=manifest/R4L5-gem-manifest.json
 [ "$P" = x64-mingw-ucrt ] || F="manifest/$P/R4L5-gem-manifest.json"
 curl -fsSL -o "$F" "https://github.com/$R/releases/download/R4L5-gem-bundle-$P/R4L5-gem-manifest.json"
 sha256sum "$F"        # must equal candidate_sha256
-bundle exec rspec     # some specs compare against this file; fix them if needed (#87 did)
+bundle exec rspec     # some specs compare against this file; fix them if needed (#87, #105 did)
 ```
+
+If both platforms were promoted, one PR can sync both copies (#105). #105 had to fix two
+specs that hard-coded the old manifest's contents (`sequel` as a zip unit, redis 6.0.0); make
+such a spec read the value from the manifest.
 
 ## Step 10: Clear lich-5 CI
 
@@ -244,6 +250,11 @@ every run in the step 4 → step 8 window.
    contract job failed, and re-run it. `RELEASING.md` step 10 has a paging query that
    prints `failed <id>` / `unsettled <id>`.
 3. Repeat until it prints nothing.
+
+**If the release shipped a lich-5 lockfile change** (pinned to the lock PR's unmerged head),
+main's contract job keeps failing until that PR merges, because main still has the old lock.
+Re-run the lock PR's contract job (that also re-runs its `ci-gate`), merge it, and main's run
+for the merge commit passes.
 
 ## After the release
 
@@ -272,8 +283,9 @@ Use this when only installer inputs changed and the live manifest stays the same
 - Dispatch only from `main`, with values copied from recorded outputs.
 - **Never re-run a failed promote** or any of its jobs.
 - **Never delete `R4L5-gem-bundle-x64-mingw-ucrt.zip`**, or any candidate a live manifest or
-  a restorable rollback references. That includes the aarch64 genesis candidate
-  `R4L5-gem-bundle-aarch64-mingw-ucrt-candidate-44416075824-1`. Use the URL-listing script in
+  a restorable rollback references. Since 040.006.009 the aarch64 manifest downloads from
+  `R4L5-gem-bundle-aarch64-mingw-ucrt-candidate-46933408785-1`, and its genesis candidate
+  (`...-44416075824-1`) is still named by that promotion's rollback. Use the URL-listing script in
   `RELEASING.md` → Rules before pruning anything.
 - An unpublished draft belongs to its build run. **Never delete a published release.**
 - No lich-5 release that ships `accepted_gem_policy.rb` between inspect and promote.
@@ -281,3 +293,6 @@ Use this when only installer inputs changed and the live manifest stays the same
 - Run the proposer **after** promote.
 - Publish only after acceptance passes and the assets match the receipt, **by `release_id`**.
 - Manual writes take no lock. Make sure nobody else is releasing.
+- If the REST release listing prints nothing in step 8, check the tag with `gh release list`
+  (GraphQL, includes drafts); the REST listing lagged on 2026-12-02.
+- `gh run watch` can exit early while the run continues: check `gh run view <id> --json status`.

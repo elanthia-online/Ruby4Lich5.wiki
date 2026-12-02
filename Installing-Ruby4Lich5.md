@@ -1,7 +1,7 @@
 # Installing Ruby4Lich5
 
-*For players. Verified against `Ruby4Lich5-installer.iss` on `main` at `72381b4`
-(installer `R4L5-v040.005.008`).*
+*For players. Verified against `Ruby4Lich5-installer.iss` on `main` at `be236ac`
+(installer `R4L5-v040.006.009`).*
 
 ## Requirements
 
@@ -32,7 +32,7 @@ Silent installs (`/SILENT`, `/VERYSILENT`) are **refused on purpose**. Run Setup
 ### 1. Install folder
 
 Default: **`C:\Ruby4Lich5`**. Ruby goes into a versioned subfolder, e.g.
-`C:\Ruby4Lich5\4.0.9\`.
+`C:\Ruby4Lich5\4.0.10\`.
 
 ### 2. Installation type
 
@@ -86,7 +86,7 @@ The finish page has an unchecked box: **"Install Ruby DevKit (developers)"**. It
 ## Upgrading
 
 Run the new `Ruby4Lich5.exe` over the old install:
-- The new Ruby version gets its own folder (e.g. `4.0.10\`). `current` and your `PATH` move
+- The new Ruby version gets its own folder (e.g. `4.0.10\` when upgrading from 4.0.9). `current` and your `PATH` move
   to it.
 - Older Ruby version folders are left in place. You can delete them once you've confirmed the
   new one works.

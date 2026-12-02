@@ -75,25 +75,27 @@ Each manifest has exactly one target today.
 
 | Unit | Packages (install order) | Artifact |
 |---|---|---|
-| `gtk3-runtime` | glib2, atk, red-colors, cairo, cairo-gobject, gobject-introspection, gio2, gdk_pixbuf2, pango, gdk3, gtk3 | bundle `.zip` on candidate `...-44225191843-1` |
-| `redis` | connection_pool, redis-client, redis | bundle `.zip` on candidate `...-44225191843-1` |
-| `terminal-table` | unicode-emoji, unicode-display_width, terminal-table | bundle `.zip` on candidate `...-44225191843-1` |
-| `tzinfo` | concurrent-ruby, tzinfo | bundle `.zip` on candidate `...-44225191843-1` |
-| `tzinfo-data` | concurrent-ruby, tzinfo, tzinfo-data | bundle `.zip` on candidate `...-44225191843-1` |
-| `curses`, `ox` | one each (R4L5-built native `.gem`) | `.gem` on candidate `...-43766261103-1` |
+| `gtk3-runtime` | glib2, atk, red-colors, cairo, cairo-gobject, gobject-introspection, gio2, gdk_pixbuf2, pango, gdk3, gtk3 | bundle `.zip` on candidate `...-46932499204-1` |
+| `redis` | connection_pool, redis-client, redis | bundle `.zip` on candidate `...-46932499204-1` |
+| `terminal-table` | unicode-emoji, unicode-display_width, terminal-table | bundle `.zip` on candidate `...-46932499204-1` |
+| `tzinfo` | concurrent-ruby, tzinfo | bundle `.zip` on candidate `...-46932499204-1` |
+| `tzinfo-data` | concurrent-ruby, tzinfo, tzinfo-data | bundle `.zip` on candidate `...-46932499204-1` |
+| `curses`, `ox` | one each (R4L5-built native `.gem`) | `.gem` on candidate `...-46932499204-1` |
 | `ffi`, `sqlite3` | one each | **rubygems.org** `.gem` (upstream already ships `x64-mingw-ucrt` binaries) |
-| `ascii_charts`, `concurrent-ruby`, `kramdown`, `os`, `sequel`, `webrick` | one each (pure) | **production-tag** bundle `R4L5-gem-bundle-x64-mingw-ucrt.zip` |
+| `kramdown`, `sequel` | one each (pure) | **rubygems.org** `.gem` (since 040.006.009; before that, the production-tag zip) |
+| `ascii_charts`, `concurrent-ruby`, `os`, `webrick` | one each (pure) | **production-tag** bundle `R4L5-gem-bundle-x64-mingw-ucrt.zip` |
 
 Notice that `concurrent-ruby` appears in three units. Shared closures matter a lot for
 [retirement](Gem-Lifecycle-and-Retirement).
 
-Where the 15 artifacts live: 7 on immutable candidate prereleases, 2 on rubygems.org,
-and **6 on the production tag's `R4L5-gem-bundle-x64-mingw-ucrt.zip`**. That zip is mutable
+Where the 15 artifacts live (040.006.009): 7 on the immutable candidate prerelease, 4 on
+rubygems.org, and **4 on the production tag's `R4L5-gem-bundle-x64-mingw-ucrt.zip`**. That zip is mutable
 in principle, so **never delete or replace it**. [#70](https://github.com/elanthia-online/Ruby4Lich5/issues/70)
 (D5) proposes requiring immutable URLs.
 
-The aarch64 manifest also has 15 units and 30 distinct gems. All its GitHub artifacts come
-from its genesis candidate prerelease, and sqlite3 is built from source there.
+The aarch64 manifest also has 15 units and 30 distinct gems. Since 040.006.009 its 8 GitHub
+artifacts come from candidate `...-46933408785-1` (before that, its genesis candidate) and 7
+from rubygems.org, and sqlite3 is built from source there.
 
 ## Which manifest are you talking about?
 

@@ -35,9 +35,9 @@ and the linked issues for anything newer.*
 
 | Area | Status |
 |---|---|
-| **Latest installer** | `R4L5-v040.005.008` (2026-11-18): Ruby 4.0.9 (RubyInstaller 4.0.9-1), GTK 4.3.9, x64 |
+| **Latest installer** | `R4L5-v040.006.009` (2026-12-02): Ruby 4.0.10 (RubyInstaller 4.0.10-1), GTK 4.4.0, x64 |
 | **x64 gem manifest** (`x64-mingw-ucrt`) | Live, read by every Lich 5.24.0+ by default |
-| **ARM64 gem manifest** (`aarch64-mingw-ucrt`) | Live since 2026-11-19 (genesis), **opt-in only** during the R7 soak. See [Platforms and ARM64](Platforms-and-ARM64) |
+| **ARM64 gem manifest** (`aarch64-mingw-ucrt`) | Live since 2026-11-19 (genesis); on Ruby 4.0.10 and GTK 4.4.0 since 2026-12-02, released together with x64. **Opt-in only** during the R7 soak. See [Platforms and ARM64](Platforms-and-ARM64) |
 | **ARM64 installer** | Not yet. Waits on the bootstrap installer design ([#70](https://github.com/elanthia-online/Ruby4Lich5/issues/70)) |
 | **Release automation** | Manual, by administrators. The coordinator waits on [#53](https://github.com/elanthia-online/Ruby4Lich5/issues/53) |
 | **Code signing** | Not yet. Preparation for SignPath Foundation is tracked in [#60](https://github.com/elanthia-online/Ruby4Lich5/issues/60) |

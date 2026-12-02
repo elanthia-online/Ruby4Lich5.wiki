@@ -1,14 +1,16 @@
 # Release history
 
 *From [GitHub Releases](https://github.com/elanthia-online/Ruby4Lich5/releases), as of
-2026-11-20. Run ids and full records for recent releases are on
-[#62](https://github.com/elanthia-online/Ruby4Lich5/issues/62).*
+2026-12-02. Run ids and full records for recent releases are on
+[#62](https://github.com/elanthia-online/Ruby4Lich5/issues/62) (040.004.007, 040.005.008) and
+[#101](https://github.com/elanthia-online/Ruby4Lich5/issues/101) (040.006.009).*
 
 ## Installers
 
 | Version | Published | Ruby | Notes |
 |---|---|---|---|
-| **`R4L5-v040.005.008`** (Latest) | 2026-11-18 | 4.0.9 (RubyInstaller 4.0.9-1) | M2/#75 producer: `self_build_equivalent` on x64 ox and curses; `minimum` support; seven rebuilt GTK members. Candidate `...-44225191843-1`. Gems + CI bump. |
+| **`R4L5-v040.006.009`** (Latest) | 2026-12-02 | 4.0.10 (RubyInstaller 4.0.10-1) | Ruby 4.0.10 security fixes; Ruby-GNOME 4.3.9 → 4.4.0; lich-5's refreshed `Gemfile.lock` (elanthia-online/lich-5#2521: redis 6.1.1, sequel 5.111.0, ox 2.14.30 and more). x64 candidate `...-46932499204-1`. **Both manifests promoted together** (aarch64 candidate `...-46933408785-1`). Gems + CI bump. |
+| `R4L5-v040.005.008` | 2026-11-18 | 4.0.9 (RubyInstaller 4.0.9-1) | M2/#75 producer: `self_build_equivalent` on x64 ox and curses; `minimum` support; seven rebuilt GTK members. Candidate `...-44225191843-1`. Gems + CI bump. |
 | `R4L5-v040.004.007` | 2026-11-16 | 4.0.9 | "F3": RubyInstaller **floors** published from lich-5's `REQUIRED_RUBY`. Candidate `...-43766261103-1`. Shipped with only a CI bump because the proposer ran before promote, which is why the runbook now says "propose after promote". |
 | `R4L5-v040.004.006` | 2026-11-08 | 4.0.9 | Candidate `...-42439882153-1`. Used for the #60 license audit. |
 | `R4L5-v040.003.005` | 2026-10-27 | 4.0.9 | First release on Ruby 4.0.9 |
@@ -19,16 +21,18 @@
 
 | Tag | Platform | Since | Current digest |
 |---|---|---|---|
-| `R4L5-gem-bundle-x64-mingw-ucrt` | x64 | 2026-07-10 (tag); manifest updated by each promotion | `sha256:29977af2...` |
-| `R4L5-gem-bundle-aarch64-mingw-ucrt` | ARM64 | **2026-11-19** (genesis, run 44421060957) | `sha256:a19e327b...` |
+| `R4L5-gem-bundle-x64-mingw-ucrt` | x64 | 2026-07-10 (tag); manifest updated by each promotion | `sha256:fa13b11f...` (2026-12-02, promote run 46935221405) |
+| `R4L5-gem-bundle-aarch64-mingw-ucrt` | ARM64 | **2026-11-19** (genesis, run 44421060957) | `sha256:62cb4bff...` (2026-12-02, promote run 46935611336; genesis was `a19e327b...`) |
 
 ## Gem candidates (prereleases, immutable)
 
 | Candidate | Platform | Date | Promoted as |
 |---|---|---|---|
-| `R4L5-gem-bundle-aarch64-mingw-ucrt-candidate-44416075824-1` | ARM64 | 2026-11-18 | aarch64 genesis. **Every aarch64 artifact lives here.** |
-| `R4L5-gem-bundle-x64-mingw-ucrt-candidate-44225191843-1` | x64 | 2026-11-18 | 040.005.008 |
-| `R4L5-gem-bundle-x64-mingw-ucrt-candidate-43766261103-1` | x64 | 2026-11-15 | 040.004.007. Still serves ox and curses. |
+| `R4L5-gem-bundle-aarch64-mingw-ucrt-candidate-46933408785-1` | ARM64 | 2026-12-02 | aarch64 for 040.006.009. **Every live aarch64 GitHub artifact lives here.** |
+| `R4L5-gem-bundle-x64-mingw-ucrt-candidate-46932499204-1` | x64 | 2026-12-02 | 040.006.009. Serves GTK, ox, curses, redis, terminal-table, tzinfo, tzinfo-data. |
+| `R4L5-gem-bundle-aarch64-mingw-ucrt-candidate-44416075824-1` | ARM64 | 2026-11-18 | aarch64 genesis. Named by the 2026-12-02 aarch64 rollback; keep it while that is restorable. |
+| `R4L5-gem-bundle-x64-mingw-ucrt-candidate-44225191843-1` | x64 | 2026-11-18 | 040.005.008. Named by the 2026-12-02 x64 rollback. |
+| `R4L5-gem-bundle-x64-mingw-ucrt-candidate-43766261103-1` | x64 | 2026-11-15 | 040.004.007. Served ox and curses until 040.006.009; named by the 2026-12-02 x64 rollback. |
 | `R4L5-gem-bundle-x64-mingw-ucrt-candidate-42439882153-1` | x64 | 2026-11-08 | 040.004.006 |
 
 **Never delete a candidate that a live manifest or a restorable rollback still references.**
@@ -54,5 +58,6 @@ See [Release runbook § Rules](Release-Runbook#rules-memorize-these).
 | 2026-11-15 | aarch64 build lane (#77); Ruby floor baseline (#76) |
 | 2026-11-18 | Genesis path (#80-#82, #85, #86); manual release runbook + release checks (#89); 5.25.0 registered (#93) |
 | 2026-11-19 | aarch64 genesis; multi-platform retention docs (#96) |
+| 2026-12-02 | Ruby 4.0.10 (#102), Ruby-GNOME 4.4.0 (#104), lich-5 re-pin and lockfile refresh (#103); 040.006.009 with both manifests promoted together (#101) |
 
 Ruby4Lich5 moved from the `Lich5` org to `elanthia-online`.
