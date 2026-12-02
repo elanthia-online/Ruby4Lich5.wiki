@@ -131,4 +131,4 @@ Don't publish. The check is read-only; re-run failed legs with `gh run rerun <id
 | "recovery does not cover X" | A lich-5 root has no unit (a gem was added in lich-5 but not yet released here) |
 | "RubyInstaller-supplied gems must not be shipped: ..." | A manifest ships a gem RubyInstaller provides |
 
-After a release, re-run main and every PR run in the window ([runbook step 10](Release-Runbook#step-10-clear-lich-5-ci)).
+After a release, re-run main and every PR run in the window ([runbook step 10](Release-Runbook#step-10-clear-lich-5-ci)). If the release shipped a lich-5 lockfile change, other PRs need a new run (push, Update branch, or close and reopen), not a re-run: a re-run still checks out the old lock.

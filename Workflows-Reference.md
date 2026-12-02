@@ -42,7 +42,7 @@ Details: [Gem factory](Gem-Factory), [Promotion and recovery gates](Promotion-an
 
 | Group | Members |
 |---|---|
-| `gem-manifest-promotion-<platform>` | every promote run, the installer's `draft_release`, the coordinator's `publish_latest` |
+| `gem-manifest-promotion-<platform>` | every promote run for that platform (the group is named from the `platform` input). The installer's `draft_release` and the coordinator's `publish_latest` join the x64 group only. An x64 and an aarch64 promote don't serialize each other. |
 | `publish-ruby4-bundled-gems-suite-<platform>` | factory publish |
 
 Manual `gh` writes can't join these groups. See [Release runbook § Before you start](Release-Runbook#before-you-start).

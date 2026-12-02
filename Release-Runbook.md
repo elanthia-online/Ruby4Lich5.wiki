@@ -70,7 +70,8 @@ factory and installer build don't refuse other branches, but a release must neve
   **Agree with lich-5 maintainers that nothing is released between steps 2 and 4.**
 - **Time.** Steps 4-8 open the lich-5 CI red window.
 - **Nobody else is releasing.** Manual writes (a rollback restore, the publish) can't join
-  the `gem-manifest-promotion-x64-mingw-ucrt` concurrency group. Agree with the other
+  the `gem-manifest-promotion-<platform>` concurrency groups (one per platform; the
+  installer's draft and publish jobs use the x64 one). Agree with the other
   administrators, then check that nothing is running. This must print nothing:
   ```sh
   for w in promote-gem-candidate.yml build-ruby4lich5-installer.yaml release-installer.yml; do
@@ -255,6 +256,11 @@ every run in the step 4 → step 8 window.
 main's contract job keeps failing until that PR merges, because main still has the old lock.
 Re-run the lock PR's contract job (that also re-runs its `ci-gate`), merge it, and main's run
 for the merge commit passes.
+
+Every **other** lich-5 PR then needs a **new run** on a merge commit that includes the new
+lock: a push, "Update branch", or close and reopen. **Re-running an old run doesn't help.** A
+re-run keeps its original `GITHUB_SHA`, which for a pull request is the merge commit built
+before the lock changed, so the contract job still checks out the old lock.
 
 ## After the release
 

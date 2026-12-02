@@ -94,10 +94,14 @@ The future coordinator also uses `r4l5-recovery-promotion` and `r4l5-installer-l
 
 ## Concurrency
 
-These all share the concurrency group `gem-manifest-promotion-<platform>`:
-- every promote run;
-- the installer's `draft_release` job;
-- the coordinator's `publish_latest` job.
+Writers of a platform's manifest share that platform's concurrency group,
+`gem-manifest-promotion-<platform>`:
+- every promote run joins its own platform's group;
+- the installer's `draft_release` job and the coordinator's `publish_latest` job join the x64
+  group, `gem-manifest-promotion-x64-mingw-ucrt`.
+
+So an x64 promote and an aarch64 promote run side by side. When a release promotes both,
+wait for the x64 promote to finish before dispatching the aarch64 one yourself.
 
 **Manual `gh` writes can't join that group.** That covers a rollback restore and the publish
 step. So before a manual write, agree that nobody else is releasing and check that no run of
