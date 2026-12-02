@@ -16,7 +16,7 @@ Status as of 2026-11-20.*
 | Production tag | `R4L5-gem-bundle-x64-mingw-ucrt` | `R4L5-gem-bundle-aarch64-mingw-ucrt` |
 | Manifest | **live**, read by default | **live since 2026-11-19**, opt-in only; promoted with x64 since 040.006.009 |
 | Installer | `Ruby4Lich5.exe` | **none yet** |
-| Clients checked | all registered (14) | `v5_25_0` (soak) + `ranged` |
+| Clients checked | all registered (16) | `v5_25_0`, `v5_25_1` (soak) + `ranged` |
 | `self_build_equivalent` | ox, curses | ox, curses, sqlite3 |
 
 Every platform-aware workflow takes a `platform` input that must be a row of
@@ -106,7 +106,7 @@ before retrying.
 
 ### R7 soak: how to help
 
-If you run Lich **5.25.0** on **native ARM64** RubyInstaller, set:
+If you run Lich **5.25.0 or 5.25.1** on **native ARM64** RubyInstaller, set:
 
 ```
 LICH_GEM_MANIFEST_URL=https://github.com/elanthia-online/Ruby4Lich5/releases/download/R4L5-gem-bundle-aarch64-mingw-ucrt/R4L5-gem-manifest.json
@@ -119,8 +119,8 @@ Then start Lich normally and report problems on #62. The proposed exit criteria:
 - GTK working;
 - no open ARM-specific recovery bug.
 
-While R7 runs, fixes ship as ordinary aarch64 promotions. When it ends, `v5_25_0` leaves
-`soak`, and lich-5 ships L2 and L3.
+While R7 runs, fixes ship as ordinary aarch64 promotions. When it ends, `v5_25_0` and
+`v5_25_1` leave `soak`, and lich-5 ships L2 and L3.
 
 ### Rollout warning
 

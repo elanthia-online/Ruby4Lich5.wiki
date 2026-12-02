@@ -24,16 +24,16 @@ replaces lich-5#2309's lenient fallback.
 - ARM runner, build lane, GTK DLL closure, clean smoke and sqlite3 parity (R4-R5);
 - per-platform client scopes and receipts;
 - the genesis path (R6);
-- 5.25.0 registered and put in `soak` (R6d);
+- 5.25.0 registered and put in `soak` (R6d), and 5.25.1 with it on 2026-12-02 (#107);
 - **genesis promoted the first ARM manifest on 2026-11-19;**
 - the first ordinary ARM promotion shipped with x64 in 040.006.009 (2026-12-02): Ruby 4.0.10,
   GTK 4.4.0.
 
 **Next:**
-1. **R7 soak.** Volunteers on Lich 5.25.0 + native ARM Ruby opt in with
+1. **R7 soak.** Volunteers on Lich 5.25.0 or 5.25.1 + native ARM Ruby opt in with
    `LICH_GEM_MANIFEST_URL`. The stopping rule must be decided first. Proposed: ≥3 machines,
    fresh + existing installs, 7 clean days each, no repair loop, GTK working.
-2. End the soak: take `v5_25_0` out of `soak`.
+2. End the soak: take `v5_25_0` and `v5_25_1` out of `soak`.
 3. **L2 (lich-5):** choose the manifest URL by `Gem::Platform.local`.
 4. **L3 (lich-5):** an ARM contract lane in lich-5 CI.
 5. Make the proposer, provenance workflow and pin audit aware of platform 2.

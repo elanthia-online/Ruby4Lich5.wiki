@@ -26,7 +26,7 @@ reinstall the latest Ruby4Lich5. See [Ruby floors](Ruby-Floors).
 
 **I'm on a Windows ARM laptop.**
 The current installer gives you an emulated x64 Ruby, which works. A native ARM manifest
-exists and is being soak-tested. Volunteers on Lich 5.25.0 with native ARM Ruby can opt in;
+exists and is being soak-tested. Volunteers on Lich 5.25.0 or 5.25.1 with native ARM Ruby can opt in;
 see [Platforms and ARM64](Platforms-and-ARM64#r7-soak-how-to-help). A native ARM installer
 is planned (#70).
 

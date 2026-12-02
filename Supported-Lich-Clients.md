@@ -73,12 +73,12 @@ published clients changed after inspection
 
 Each client is checked in each **mode**: `core` (no GTK) and `gtk`.
 
-Registered today: `v5_24_0`, `v5_24_1`, `v5_24_2`, `v5_25_0`, plus the legacy `current`
+Registered today: `v5_24_0`, `v5_24_1`, `v5_24_2`, `v5_25_0`, `v5_25_1`, plus the legacy `current`
 (5.23.0) and `oldest` (5.19.0).
 
 ## How to register a new lich-5 release
 
-Model commits: `f639c0b` (5.25.0), `7f837b7` (5.24.2), `9f7c1e6` (5.24.0 + 5.24.1).
+Model commits: `53133c1` (5.25.1, #107), `f639c0b` (5.25.0), `7f837b7` (5.24.2), `9f7c1e6` (5.24.0 + 5.24.1).
 
 1. **Do it as soon as the release is published**, before any inspect.
 2. Copy **byte-exact** files from the release tag into
@@ -99,7 +99,7 @@ Model commits: `f639c0b` (5.25.0), `7f837b7` (5.24.2), `9f7c1e6` (5.24.0 + 5.24.
 3. Add the `startup.vX_Y_Z` entry with the commit, version, Gemfile path + SHA-256, source
    directory and per-file SHA-256s.
 4. Decide the **platform scope**. A new client may go into a platform's `soak` list first (as
-   `v5_25_0` did on aarch64).
+   `v5_25_0` and `v5_25_1` did on aarch64).
 5. Update `spec/ruby4lich5/supported_startup_policy_spec.rb` (client counts and identities).
 6. Note that registering changes x64's approval identity (`configuration_sha256`), so **any
    inspect from before the merge is stale**. Inspect again.
@@ -113,13 +113,13 @@ its own `ranged` consumer covers it. Registration is still the documented proced
 `config/supported-startup-platform-scopes.json`:
 
 ```json
-{ "schema": 1, "platforms": { "aarch64-mingw-ucrt": { "legacy": [], "startup": [], "soak": ["v5_25_0"], "ranged": true } } }
+{ "schema": 1, "platforms": { "aarch64-mingw-ucrt": { "legacy": [], "startup": [], "soak": ["v5_25_0", "v5_25_1"], "ranged": true } } }
 ```
 
 - A platform **without** an entry (x64) checks **every** registered client.
 - A new platform has no history, so checking x64's client history there proves nothing.
-  aarch64 checks only `v5_25_0` (in **soak**, i.e. probation until the R7 soak ends) plus the
-  candidate's own `ranged` consumer.
+  aarch64 checks only `v5_25_0` and `v5_25_1` (in **soak**, i.e. probation until the R7 soak
+  ends) plus the candidate's own `ranged` consumer.
 - `ranged` must be `true`. No client may be in both `startup` and `soak`.
 - **Retention isn't scoped.** All registered clients must still exist.
 - The platform comes from the **candidate contract**, not the runner, so an x64 candidate
