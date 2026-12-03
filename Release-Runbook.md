@@ -256,12 +256,15 @@ every run in the step 4 → step 8 window.
    prints `failed <id>` / `unsettled <id>`.
 3. Repeat until it prints nothing.
 
-**If the release shipped a lich-5 lockfile change that moved a gem Windows recovery serves**
+**If the release shipped a lich-5 lockfile change that altered the accepted x64 Windows contract**
 (pinned to the lock PR's unmerged head), main's contract job keeps failing until that PR
 merges, because main still has the old lock. Re-run the lock PR's contract job (that also
 re-runs its `ci-gate`), merge it, and main's run for the merge commit passes. A
 development-only lock change needs none of this: the contract check compares the lock's
-Windows projection, not the raw lock, so it passes against the current release.
+Windows projection, not the raw lock, so it passes against the current release. The
+projection does include the locked versions of RubyInstaller-supplied gems (json, openssl,
+zlib, ...), so a lone `json` bump alters it. With no release in flight, a lich-5 PR needs this
+procedure exactly when its contract job fails with "does not match this Windows projection".
 
 Every **other** lich-5 PR then needs a **new run** on a merge commit that includes the new
 lock: a push, "Update branch", or close and reopen. **Re-running an old run doesn't help.** A
