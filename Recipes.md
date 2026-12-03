@@ -103,8 +103,11 @@ Needed only when lich-5 changes one of:
 - `lib/archive*.rb`
 
 Procedure: [Supported Lich clients § Re-pinning](Supported-Lich-Clients#re-pinning-the-contract-source).
-Model commits: `d902476`, and the #103 series (`efd5e37`, `855a8c1`, `8c8ef53`): consumer
-files, then an upstream fix, then a lockfile-only re-pin.
+Model commits: `d902476`, the #103 series (`efd5e37`, `855a8c1`, `8c8ef53`): consumer
+files, then an upstream fix, then a lockfile-only re-pin; and #108 (`5f220a4`): only
+`dependency_recovery.rb` changed (lich-5#2524).
+
+A re-pin changes the approval identity, so redo any inspect from before it merged.
 
 Checks before you push:
 - every fixture file matches its `source.json` sha256;

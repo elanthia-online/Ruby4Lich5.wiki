@@ -59,5 +59,6 @@ See [Release runbook § Rules](Release-Runbook#rules-memorize-these).
 | 2026-11-18 | Genesis path (#80-#82, #85, #86); manual release runbook + release checks (#89); 5.25.0 registered (#93) |
 | 2026-11-19 | aarch64 genesis; multi-platform retention docs (#96) |
 | 2026-12-02 | Ruby 4.0.10 (#102), Ruby-GNOME 4.4.0 (#104), lich-5 re-pin and lockfile refresh (#103); 040.006.009 with both manifests promoted together (#101). lich-5 5.25.1 registered as a startup client and soaked on aarch64 (#107). |
+| 2026-12-03 | Release runbook updated from the 040.006.009 release (#106). lich-5 consumer re-pinned to `7c8d706` for lich-5#2524's `dependency_recovery.rb` change (#108). |
 
 Ruby4Lich5 moved from the `Lich5` org to `elanthia-online`.

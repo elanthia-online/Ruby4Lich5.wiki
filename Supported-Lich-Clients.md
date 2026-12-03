@@ -142,6 +142,14 @@ To re-pin (model: `d902476`, "re-pin reviewed Lich consumers to ef9059e"):
    `vendor/lich5/ranged-source.json` (per-file SHA-256s).
 3. Update the `spec/fixtures/lich5-contract/current/` fixture.
 4. Run the suite. Many specs pair the producer and consumer code.
+5. Note that a re-pin changes the approval identity too (`SupportedStartupPolicy` digests
+   `ranged-source.json` as `reviewed_source`), so **any inspect from before the merge is
+   stale**. Inspect again.
+
+The legacy consumers (`config/recovery-consumers.json`) are released clients, so a re-pin
+leaves them alone. #108 (`5f220a4`, lich-5#2524 → `7c8d706`) is the smallest model: only
+`dependency_recovery.rb` changed, so `reader_sha256` stayed the same and only the commit,
+the ranged sha256 and the fixture (plus its `lib/version.rb`) moved.
 
 Re-pinning and registering are independent. 5.25.0 was **registered** without a re-pin,
 because its policy sources were byte-identical to the `ef9059e` pins.
