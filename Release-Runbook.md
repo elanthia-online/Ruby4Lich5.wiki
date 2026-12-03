@@ -264,7 +264,9 @@ development-only lock change needs none of this: the contract check compares the
 Windows projection, not the raw lock, so it passes against the current release. The
 projection does include the locked versions of RubyInstaller-supplied gems (json, openssl,
 zlib, ...), so a lone `json` bump alters it. With no release in flight, a lich-5 PR needs this
-procedure exactly when its contract job fails with "does not match this Windows projection".
+procedure exactly when its contract job fails with "does not match this Windows projection" on
+a fresh run against current main. A result from before the last release can show that error
+for a development-only change, so refresh the run first.
 
 Every **other** lich-5 PR then needs a **new run** on a merge commit that includes the new
 lock: a push, "Update branch", or close and reopen. **Re-running an old run doesn't help.** A
