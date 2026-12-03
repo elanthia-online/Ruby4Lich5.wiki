@@ -108,7 +108,7 @@ jq '{candidate_tag, candidate_sha256, live_sha256, change_sha256, source_sha}' i
 
 - Record the three hashes, `package_policy_changes`, and the changed packages. The jq query
   in `RELEASING.md` step 2 prints `added`/`removed` lines tagged `native` or `pure`.
-- **Any `native` line means step 3 is required.**
+- **For x64, any `native` line means step 3 is required.** (Step 3 has no aarch64 option.)
 - **Pass:** `inspect` and all three `recover` legs succeed, `live_sha256` equals the current
   live digest, and the changes are exactly what you meant to ship.
 
@@ -143,13 +143,17 @@ gh workflow run promote-gem-candidate.yml --repo $R --ref main \
   -f candidate-sha256=<candidate_sha256> -f live-sha256=<live_sha256> -f change-sha256=<change_sha256>
 ```
 
+For aarch64, add `-f platform=aarch64-mingw-ucrt`. Set `P` to the platform you promoted, and
+point every readback and manual restore at that platform's live release:
+`LIVE_TAG="R4L5-gem-bundle-$P"`.
+
 - **Record** `PROMOTE_RUN` and the **UTC dispatch time**.
 - **Pass:** the summary says *"Promotion verified through the consumer URL"*. Independently
   confirm that both of these print `candidate_sha256`:
   ```sh
-  gh release view R4L5-gem-bundle-x64-mingw-ucrt --repo $R --json assets \
+  gh release view "$LIVE_TAG" --repo $R --json assets \
     --jq '.assets[] | select(.name == "R4L5-gem-manifest.json") | .digest'
-  curl -fsSL https://github.com/$R/releases/download/R4L5-gem-bundle-x64-mingw-ucrt/R4L5-gem-manifest.json | sha256sum
+  curl -fsSL "https://github.com/$R/releases/download/$LIVE_TAG/R4L5-gem-manifest.json" | sha256sum
   ```
 - **On failure: NEVER re-run the failed run or any of its jobs.** See
   [Troubleshooting § Promote failures](Troubleshooting#promote-failures).
@@ -295,7 +299,7 @@ Use this when only installer inputs changed and the live manifest stays the same
   `RELEASING.md` → Rules before pruning anything.
 - An unpublished draft belongs to its build run. **Never delete a published release.**
 - No lich-5 release that ships `accepted_gem_policy.rb` between inspect and promote.
-- Run the older-Ruby check for any native change or floor change.
+- Run the older-Ruby check for any x64 native change or floor change.
 - Run the proposer **after** promote.
 - Publish only after acceptance passes and the assets match the receipt, **by `release_id`**.
 - Manual writes take no lock. Make sure nobody else is releasing.
