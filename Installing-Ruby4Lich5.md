@@ -5,9 +5,10 @@
 
 ## Requirements
 
-- **Windows 10 or 11, x64.** The current installer lays down a 64-bit (x64) Ruby.
-- **Windows on ARM:** the installer's x64 Ruby runs under emulation. A native ARM64 install
-  path is planned; see [Platforms and ARM64](Platforms-and-ARM64).
+- **Windows 11.** The current installer lays down a 64-bit (x64) Ruby. Older Windows
+  versions are past end of support and aren't supported.
+- **Windows 11 on ARM:** the installer's x64 Ruby runs under Windows 11's x64 emulation. A
+  native ARM64 install path is planned; see [Platforms and ARM64](Platforms-and-ARM64).
 - **An internet connection during setup.** The installer downloads the latest Lich5 from
   GitHub while it runs.
 - **No administrator rights needed.** Setup installs per-user (`PrivilegesRequired=lowest`).
