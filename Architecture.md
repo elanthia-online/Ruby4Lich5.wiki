@@ -1,7 +1,7 @@
 # Architecture
 
 *Verified against `main` at `72381b4`. The design history and rationale (Phases 1-7) live in
-the repo [README](https://github.com/elanthia-online/Ruby4Lich5/blob/main/README.md).*
+[Design decisions](Design-Decisions).*
 
 ## The two-repo system
 
@@ -49,7 +49,7 @@ See [Gem factory](Gem-Factory).
 
 ### 2. Gems server
 There's no separate server and no RubyGems index. Gems are **GitHub Release assets** in this
-repo, and the manifest maps each `platform × Ruby ABI` to exact files and digests (README
+repo, and the manifest maps each `platform × Ruby ABI` to exact files and digests ([Design decisions](Design-Decisions#phase-1-decisions-resolved)
 Phase 1). Consumers read it with plain unauthenticated HTTPS.
 
 ### 3. Promotion

@@ -6,7 +6,7 @@
 
 | Path | What |
 |---|---|
-| `README.md` | Vision + design-decision record (Phases 1-7) |
+| `README.md` | Short user-facing overview, download links and links into this wiki. The design-decision record (Phases 1-7) moved to [Design decisions](Design-Decisions) |
 | `docs/` | Operator documents (authoritative): `RELEASING.md`, `PLATFORM-GENESIS.md`, `PACKAGE-POLICY.md`, `RUBY-FLOORS.md`, `ACCEPTED-PACKAGE-REUSE.md` |
 | `config/` | Reviewed configuration (below) |
 | `manifest/` | Checked-in **copies** of live manifests (lag until the sync PR) |

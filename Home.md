@@ -1,8 +1,9 @@
 # Ruby4Lich5 Wiki
 
-**Ruby4Lich5 (R4L5)** is the Windows installer and gem factory for
+**Ruby4Lich5 (R4L5)** is the installer and gem factory for
 [Lich5](https://github.com/elanthia-online/lich-5), the scripting proxy for DragonRealms and
-GemStone IV. It builds **`Ruby4Lich5.exe`**: one installer that sets up Ruby 4, GTK3, the
+GemStone IV. Windows (x64) is supported today, and more platforms and architectures are
+planned. On Windows it builds **`Ruby4Lich5.exe`**: one installer that sets up Ruby 4, GTK3, the
 native gems Lich needs (prebuilt, with no compiler required) and the latest Lich5.
 
 It also publishes the **gem manifest**. Every Lich 5.24.0 or later on Windows reads it at
@@ -20,7 +21,7 @@ startup to check that its gems are correct, and repairs them if they are not.
 | **A player** installing or fixing Lich on Windows | [Installing Ruby4Lich5](Installing-Ruby4Lich5) · [Lich startup gem check](Lich-Startup-Gem-Check) · [FAQ](FAQ) |
 | **A lich-5 developer** changing gems or cutting a Lich release | [Architecture](Architecture) · [Supported Lich clients](Supported-Lich-Clients) · [Recipes](Recipes) |
 | **A Ruby4Lich5 administrator** cutting a release | [Release runbook](Release-Runbook) · [Troubleshooting](Troubleshooting) · [Workflows reference](Workflows-Reference) |
-| **A contributor** to this repo | [Development and testing](Development-and-Testing) · [Repository map](Repository-Map) · [Glossary](Glossary) |
+| **A contributor** to this repo | [Development and testing](Development-and-Testing) · [Repository map](Repository-Map) · [Glossary](Glossary) · [Design decisions](Design-Decisions) |
 | **Curious where this is going** | [Roadmap](Roadmap) |
 
 New to all of it? Read these in order: [Getting started](Getting-Started), then
@@ -95,6 +96,7 @@ gated on an administrator. [Architecture](Architecture) has the full picture.
 - [Development and testing](Development-and-Testing)
 - [Repository map](Repository-Map)
 - [Glossary](Glossary)
+- [Design decisions](Design-Decisions)
 - [Roadmap](Roadmap)
 
 ---

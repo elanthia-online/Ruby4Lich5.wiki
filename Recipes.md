@@ -179,7 +179,7 @@ See [Ruby floors](Ruby-Floors).
 
 ## New Ruby minor (ABI 4.0 → 4.1)
 
-**A project, not a recipe.** README Phase 6 describes it as "a parameter value", but today
+**A project, not a recipe.** [Design decisions](Design-Decisions#phase-6-decisions-resolved) Phase 6 describes it as "a parameter value", but today
 `'4.0'` is hardcoded in:
 - `lib/ruby4lich5/curated_gem_registry.rb` (`CURRENT_RUBY_ABI`)
 - `lib/ruby4lich5/default_root_selection.rb` (`RUBY_ABI`)

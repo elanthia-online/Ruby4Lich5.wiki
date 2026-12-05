@@ -191,6 +191,6 @@ The current gate is stricter than reality, so this is not urgent.
 - **Ruby 4.1 / multiple ABIs.** The schema allows it, but the code hardcodes `'4.0'`. See
   [Recipes](Recipes#new-ruby-minor-abi-40--41).
 - **Linux / macOS** install scripts and binary gems, after Windows is solid.
-- **Smoke on a dedicated clean job** (README Phase 5).
+- **Smoke on a dedicated clean job** ([Design decisions](Design-Decisions#phase-5-decisions-resolved) Phase 5).
 - **A fail-loud check for unexpected DLLs**, built on the curated benign-DLL list.
 - **A CI license check** that fails on a new or unknown license.

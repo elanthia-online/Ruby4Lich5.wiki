@@ -1,0 +1,159 @@
+# Design decisions
+
+*Historical record, moved from the repository README on 2026-12-05. These are the decisions
+the system was built on (2026-07). For how it works **today**, read [Architecture](Architecture);
+for what is planned, [Roadmap](Roadmap). Where this page and a `docs/` file disagree, the repo
+document wins.*
+
+> Text below is kept as written in 2026-07. Notes marked **Update** record what has changed since.
+
+## Where it started: what the prototype proved
+
+The `lich5-gtk3-gems` prototype (and the resulting test installer built from
+`lich-5`) validated six load-bearing assumptions this factory builds on:
+
+1. We can patch a problematic upstream gem we don't own (the glib2 GC/property patch).
+2. We can compile binary (native) gems and distribute them.
+3. A build-on-the-user's-machine installer is the wrong call (slow, two-app, freeze) —
+   replaced by the **baked** model (compiled ahead of time, shipped ready to run).
+4. We don't have to ship MSYS2/build tools for the runtime to work — binary gems vendor
+   their own DLLs; non-DevKit Ruby is enough.
+5. We can bifurcate consumer vs. power-user/developer and serve both (opt-in RIDK).
+6. We can produce either a Lich-bundled installer or a standalone one.
+
+The compile -> DLL-vendor -> smoke engine exists as the gem suite workflow, inherited
+from the prototype and since generalized into the front door and gems server.
+
+## Platform scope
+
+Windows first, deliberately. The eventual plan includes Linux (various distros) and
+macOS install scripts and binary gems, but only after the front door, factory, Ruby
+build, gem matrix, gems package, and releases are solid for Windows. Nothing here should
+be designed Windows-only in a way that forecloses that: the gem/index schema is
+`Ruby ABI x platform` from the start, so Linux/macOS become additional matrix cells
+later rather than a redesign.
+> **Update (2026-12):** ARM64 (`aarch64-mingw-ucrt`) gems are now live; see [Platforms and ARM64](Platforms-and-ARM64).
+
+## Roadmap phases
+
+0. Urgent/time-bound fixes (e.g. Actions Node-version migrations) — handled as they come.
+1. **Foundational decisions** (gate everything else — see Phase 1 decisions below).
+2. **Front door** (design resolved — see Phase 2 decisions below; not yet implemented):
+   generalize the fixed suite build into "build any named gem."
+3. **Gems server / index** (satisfied by Phase 1 §1-3 + Phase 2 §6 — no separate work):
+   durable publish mechanism, retiring the hand-made test prerelease.
+4. **Installer assembly rework** (satisfied by Phase 1 §5-7, plus Phase 2 §4's
+   redundant-gem exclusion covering GA §2.11): repoint at the curated set.
+5. **Hardening/polish** (resolved — see Phase 5 decisions below): DevKit freeze fix,
+   duplicate-installs note, gio2 DLL-noise corral, `.lic`-pinning decision, code-signing
+   (deferred), deepened smoke.
+6. **Multi-version variants** (resolved — see Phase 6 decisions below): additive, since
+   the Phase 1 matrix index already accommodates a new Ruby ABI as a cell, not a redesign.
+7. **Docs/governance** (resolved — see Phase 7 decisions below): load-order contract,
+   ADR, and runbook.
+> **Update (2026-12):** The front door is implemented: the factory (`ruby4-bundled-gems-suite.yml`). See [Gem factory](Gem-Factory).
+
+## Phase 1 decisions (resolved)
+
+- **Gems-server flavor:** release-asset store only. No RubyGems-compatible static index.
+- **Index schema:** `gem x platform`, no Ruby ABI in tag or asset naming — each gem is a
+  fat gem bundling every supported ABI internally (the Nokogiri pattern), dispatched at
+  load time by the gem's own code.
+- **Repo topology:** one repo. Ruby4Lich5 is both the front door and the gems server.
+- **Curation, pinning, and authorization:** manual dispatch only, with EO Admin
+  authorization as the intended policy
+  (mirrors `elanthia-online/lich-5`'s own PR-review pattern, minus Release Please — gem
+  versions are upstream-supplied, not commit-derived). Installer versioning is owned by
+  Ruby4Lich5 itself, not by `lich-5`. Following the transfer to `elanthia-online`,
+  verification of repository access and branch protection against that authorization
+  policy remains pending as a separate step.
+- **Release flow with `elanthia-online/lich-5`:** EO publishes 4 archive artifacts
+  (tarball/zip x repo/app) and retires its existing embedded installer-build job.
+  Ruby4Lich5 consumes the app archive, publishes its own gem/bundle/installer releases,
+  and opens a PR (not a direct cross-repo asset upload) adding version/checksum/link
+  metadata back onto the EO release. Fully human-coordinated, no automated hand-off.
+- **Build caching:** the assembled Ruby+gems working directory (not Ruby alone) is
+  cached as one unit and reused for Lich-app-only releases — the common case.
+- **Test vs. production installers:** disposable, manifest-untouched one-off builds for
+  EO/power-user gem evaluation, using the installer's existing Ruby-only component type.
+  Promotion to production always goes through the same approval chain.
+- **Automation philosophy:** automation may only fire on an authorized admin's own
+  directly-controlled action, never on a lower-privileged or external signal.
+
+## Phase 2 decisions (resolved)
+
+- **Tri-state classification:** pure (no extensions) / native pass-through (upstream
+  already precompiles a matching platform+ABI binary — verified against real
+  rubygems.org data, e.g. `sqlite3`/`ffi` already do, `gtk3`/`glib2`/`cairo` don't) /
+  native-self-contained (we compile via a known MSYS2 package mapping) /
+  native-needs-system-lib (reject loudly). No version-hunting fallback — an exact
+  requested version that lacks a precompiled match gets built ourselves, not
+  substituted with an earlier version that happens to have one.
+- **DLL bundling:** consolidate to the one mechanism that actually works (the PowerShell
+  DLL-closure walker); delete the dead, always-empty per-gem dedup script. Windows-only
+  for now — Linux/macOS will need native, platform-specific vendoring logic later, not a
+  shared script.
+- **Version-literal parameterization:** gem name+version become real per-gem inputs;
+  every patch asserts an exact expected match count and derives versions from the
+  actually-fetched source, not a trusted input string.
+- **Closure resolution:** reuse `Gem::Resolver`/`bundle lock` rather than a hand-rolled
+  solver; walk the resolved set bottom-up against the curation manifest, reusing
+  already-published compatible versions; any unbuildable dependency fails the whole
+  request loudly.
+- **Generalized smoke:** reuse the resolved closure as a throwaway `Gemfile` +
+  `Bundler.require` (solves require-ordering for free); `Gtk.init` stays as a narrow,
+  justified exception for GTK3 specifically. Bundled upstream test suites are reused
+  best-effort and reported in the PR, never as a build gate.
+- **Publish mechanism:** guard → checkpoint → build the full closure → upload as draft
+  releases → one PR per dispatch (not per gem) updating the curation manifest → PR merge
+  publishes the already-built drafts. Manifest pin and live releases go from draft to
+  live together, at the same approved moment.
+
+## Phase 3 & 4 — satisfied, not separately worked
+
+Both turned out to already be covered once Phase 1 and Phase 2 landed, rather than
+needing their own discussion — consistent with the roadmap's own "don't touch twice"
+principle. Phase 3's bullets (stand up a server repo, a durable publish mechanism, a
+curation manifest) are Phase 1 §1-4 and Phase 2 §6. Phase 4's bullets (repoint the
+installer workflow at the curated set; exclude redundant default/bundled gems per GA
+§2.11) are Phase 1 §5-7 and the closure-resolution design in Phase 2 §4, respectively.
+
+## Phase 5 decisions (resolved)
+
+- **DevKit wizard freeze:** fix by moving DevKit install to the finish page (`postinstall
+  nowait`, visible console), matching RubyInstaller's own reference installer exactly.
+- **Duplicate-installs note:** documentation only — already verified safe, no fix needed.
+- **gio2/DLL noise:** a curated, verified list of 44 known-expected system DLLs (compared
+  case-insensitively) silences known-benign noise and summarizes genuine surprises per
+  gem — also the foundation for a future fail-loud-on-genuine-miss check.
+- **`.lic`-from-master pinning:** deliberately not pinned — the script-update cycle is
+  meant to be fluid, and Lich's own `;repository download-updates` mechanism (with a
+  per-script `unset-updatable` opt-out) already handles staleness/pinning at the
+  application level.
+- **Code-signing:** deferred, pending an upcoming policy decision that will inform next
+  steps. Nothing in this design forecloses adding it later.
+- **Deepened smoke:** split into environment (move smoke to its own CI job for a
+  genuinely clean, no-MSYS2-residue runner — not yet implemented) and depth (`Gtk.init`
+  remains sufficient per real historical experience; the Phase 2 §5 bundled-test-suite
+  reuse is the answer to "prove it works," not a second mechanism).
+
+> **Update (2026-12):** Code signing is now tracked in [#60](https://github.com/elanthia-online/Ruby4Lich5/issues/60) (SignPath Foundation).
+
+## Phase 6 decisions (resolved)
+
+- **ABI guard generalization:** make the installer-assembly workflow's Ruby-series
+  target (today hardcoded to `4.0.x`) a real per-build parameter, so a future Ruby 4.1
+  installer variant is a parameter value, not a forked workflow. Everything else a new
+  ABI needs (rebuild every tracked gem, keep the older ABI's variant running alongside)
+  is already covered by Phase 1 §2.
+
+## Phase 7 decisions (resolved)
+
+- **Consumer load-order contract:** already solved in the design, not just documented —
+  Phase 2 §5's `Bundler.require` reuse requires gems in dependency-resolved order
+  automatically. A short explanatory note is still worth adding for non-Bundler consumers.
+- **ADR:** not adopting a separate convention; the maintainer's decision record serves that role.
+- **Build/release runbook:** `docs/RELEASING.md`. Its manual-release section is in use; the
+  coordinator sections are completed as the coordinator's underlying changes land.
+- **Vision document:** retained in the maintainer's records as a historical snapshot, not
+  in this repository.

@@ -3,8 +3,9 @@
 ## For players
 
 **What is Ruby4Lich5?**
-The Windows installer for Lich5. It installs Ruby 4, GTK3 and the native gems Lich needs
-(prebuilt, so nothing compiles on your machine), then downloads the latest Lich5. See
+The installer for Lich5. It installs Ruby 4, GTK3 and the native gems Lich needs
+(prebuilt, so nothing compiles on your machine), then downloads the latest Lich5. Windows (x64)
+is supported today; more platforms and architectures are planned. See
 [Installing Ruby4Lich5](Installing-Ruby4Lich5).
 
 **Do I need the DevKit / MSYS2?**
@@ -88,10 +89,10 @@ See [Recipes § Throwaway test installer](Recipes#build-a-throwaway-test-install
 
 **Why aren't the release workflows automatic on merge?**
 By design. Automation may fire only on an authorized administrator's own action, never on a
-lower-privileged or external signal (README Phase 1).
+lower-privileged or external signal ([Design decisions](Design-Decisions#phase-1-decisions-resolved) Phase 1).
 
 **Can I add a gem just in Ruby4Lich5?**
 No. Runtime roots must match lich-5's Gemfile. See [Recipes § Add a gem](Recipes#add-a-new-gem).
 
 **Where's the design history?**
-The README's Phase 1-7 decisions, and issues #53, #59, #60, #62 and #70.
+[Design decisions](Design-Decisions) (Phases 1-7), and issues #53, #59, #60, #62 and #70.

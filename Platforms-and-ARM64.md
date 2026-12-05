@@ -133,6 +133,6 @@ publish a partial target.
 
 ## Linux and macOS
 
-Not scheduled. The README's stance is "Windows first, deliberately". The schema is already
+Not scheduled. The [design stance](Design-Decisions#platform-scope) is "Windows first, deliberately": Windows first, not Windows-only. The schema is already
 `platform × ABI`, so Linux/macOS would be new matrix cells, with their own native vendoring
 logic.

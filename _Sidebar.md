@@ -32,4 +32,5 @@
 - [Development and testing](Development-and-Testing)
 - [Repository map](Repository-Map)
 - [Glossary](Glossary)
+- [Design decisions](Design-Decisions)
 - [Roadmap](Roadmap)
