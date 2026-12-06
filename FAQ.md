@@ -4,9 +4,10 @@
 
 **What is Ruby4Lich5?**
 The installer for Lich5. It installs Ruby 4, GTK3 and the native gems Lich needs
-(prebuilt, so nothing compiles on your machine), then downloads the latest Lich5. Windows (x64)
-is supported today; more platforms and architectures are planned. See
-[Installing Ruby4Lich5](Installing-Ruby4Lich5).
+(prebuilt, so nothing compiles on your machine), then downloads the latest Lich5. On Windows that's `Ruby4Lich5.exe` (see
+[Installing Ruby4Lich5](Installing-Ruby4Lich5)) or a one-command PowerShell script. On macOS
+and Linux, a one-command install script sets up Ruby and builds Lich's gems on your machine. See
+[Install scripts](Install-Scripts).
 
 **Do I need the DevKit / MSYS2?**
 No. It's only for people who want to compile gems themselves.
@@ -26,7 +27,8 @@ Your Ruby installation itself is too old or damaged. Lich can't fix that. Instal
 reinstall the latest Ruby4Lich5. See [Ruby floors](Ruby-Floors).
 
 **I'm on a Windows ARM laptop.**
-The current installer gives you an emulated x64 Ruby, which works. A native ARM manifest
+`Ruby4Lich5.exe` gives you an emulated x64 Ruby, which works. The PowerShell
+[install script](Install-Scripts) installs a native ARM64 Ruby with the ARM gems instead. A native ARM manifest
 exists and is being soak-tested. Volunteers on Lich 5.25.0 or 5.25.1 with native ARM Ruby can opt in;
 see [Platforms and ARM64](Platforms-and-ARM64#r7-soak-how-to-help). A native ARM installer
 is planned (#70).

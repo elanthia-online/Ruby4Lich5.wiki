@@ -33,6 +33,9 @@ be designed Windows-only in a way that forecloses that: the gem/index schema is
 `Ruby ABI x platform` from the start, so Linux/macOS become additional matrix cells
 later rather than a redesign.
 > **Update (2026-12):** ARM64 (`aarch64-mingw-ucrt`) gems are now live; see [Platforms and ARM64](Platforms-and-ARM64).
+> macOS and Linux have an install script that compiles Lich's gems locally, and Windows has a
+> PowerShell one that installs the manifest's prebuilt gems; see [Install scripts](Install-Scripts).
+> Prebuilt Linux/macOS gems remain future work.
 
 ## Roadmap phases
 

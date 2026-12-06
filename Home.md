@@ -67,6 +67,7 @@ gated on an administrator. [Architecture](Architecture) has the full picture.
 **Using it**
 - [Getting started](Getting-Started)
 - [Installing Ruby4Lich5](Installing-Ruby4Lich5)
+- [Install scripts (macOS, Linux, Windows PowerShell)](Install-Scripts)
 - [Lich startup gem check](Lich-Startup-Gem-Check)
 - [FAQ](FAQ)
 

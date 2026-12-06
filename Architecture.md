@@ -75,7 +75,7 @@ installer that fetches Lich at install time. See [Installer internals](Installer
 | **Candidate → promote with exact hashes** | The manifest is live policy for every Windows Lich. An administrator approves exact `candidate_sha256` / `live_sha256` / `change_sha256`, and nothing else can be promoted. |
 | **Fail closed** | Unknown states (API errors, missing digests, ambiguous releases) are refusals, never assumed-OK. |
 | **Byte-exact vendoring** | Ruby4Lich5 runs lich-5's real reader and policy code, vendored and hash-checked, so producer and consumer can't drift. |
-| **Windows first, not Windows-only** | Linux/macOS are future matrix cells. Nothing in the schema forecloses them. |
+| **Windows first, not Windows-only** | Prebuilt Linux/macOS gems are future matrix cells; nothing in the schema forecloses them. Today's [install script](Install-Scripts) compiles them locally. |
 
 ## Trust and provenance chain
 

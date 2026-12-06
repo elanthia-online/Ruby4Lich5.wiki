@@ -36,7 +36,31 @@ Details: [Gem factory](Gem-Factory), [Promotion and recovery gates](Promotion-an
 | `pester_tests.yaml` | Pester 6 on **both** Windows PowerShell 5.1 (`powershell`) and PowerShell 7 (`pwsh`) |
 | `rubocop.yaml` | RuboCop, including the custom `AsciiOnlySource` cop |
 | `ruby_syntax.yaml` | Ruby syntax check |
+| `install-script.yml` | The [install scripts](Install-Scripts), when `site/**` or the workflow changes; see below |
 | `lint_pr.yaml` | Conventional-commit PR titles (`amannn/action-semantic-pull-request`). Scopes: `gems`, `installer`, `bundle`, `factory`, `ci`, `docs` (optional; no uppercase). |
+
+## Install scripts and GitHub Pages
+
+`install-script.yml` runs on pull requests and pushes to `main` that touch `site/**` or the
+workflow, and by manual dispatch.
+
+- **`lint`:** `bash -n` and ShellCheck on `install.sh`.
+- **`test`:** `install.sh` piped into bash as users run it, on Ubuntu 26.04/24.04/22.04 (x64 and
+  ARM), Debian 12 and 13, Fedora 43 and Arch containers, and macOS 26/15 (Apple Silicon, plus
+  Intel with `--no-gtk`). Each leg asserts which Ruby manager was chosen (rv or rbenv), checks
+  Lich and its gems from a fresh login shell, then reruns the script and checks the in-place
+  upgrade.
+- **`windows`:** `install.ps1` under Windows PowerShell 5.1 on x64 and ARM64, including
+  `-RubyDir`, `-AddShortcut`, `-DevKit`, `-UseArmManifest`, a rerun and `-Uninstall`.
+- **`publish`:** on `main` only (not pull requests), after `test` and `windows` pass, deploys
+  `site/` to Pages (`ruby4lich5.elanthia.online`) in the `github-pages` environment. It skips
+  the deploy if `site/` on `main` has moved on since the run's commit. A manual dispatch must
+  come from an administrator on the default branch.
+
+Who can change what's published: `.github/CODEOWNERS` and the `main` ruleset's required
+code-owner review make an administrator's approval a condition of merging any change to `site/`
+or `.github/`, and a later push dismisses it. Once a change is approved, any repository writer
+may merge it, or re-run the push run on `main`, and that publishes it.
 
 ## Concurrency groups
 
@@ -53,6 +77,7 @@ Manual `gh` writes can't join these groups. See [Release runbook § Before you s
 |---|---|---|
 | `r4l5-recovery-promotion` | named administrator **users** (any one; self-review allowed; `main` only) | genesis promote; the coordinator's `promote_and_build` |
 | `r4l5-installer-latest` | same | the coordinator's `approve_latest` |
+| `github-pages` | none; deployments only from `main` | `install-script.yml`'s `publish` |
 
 `installer-release.cjs` requires **exactly one** required-reviewers rule whose reviewers are
 all named repository administrators. Replacing them with a team would break genesis and the

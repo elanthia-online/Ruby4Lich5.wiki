@@ -17,7 +17,8 @@
 | `*.ps1` | PowerShell for workflows and the installer |
 | `Ruby4Lich5-installer.iss`, `fly64.ico` | Inno Setup script + icon |
 | `spec/` | RSpec, Pester, JS tests |
-| `.github/` | Workflows, composite actions, helper scripts |
+| `site/` | Published to `ruby4lich5.elanthia.online` by GitHub Pages: `install.sh`, `install.ps1` ([Install scripts](Install-Scripts)) and an `index.html` redirect to the repository |
+| `.github/` | Workflows, composite actions, helper scripts; `CODEOWNERS` (administrator review for `site/` and `.github/`) |
 | `.rubocop/cops/ascii_only_source.rb` | Custom cop |
 | `Gemfile`, `Rakefile`, `.ruby-version` (4.0.9) | Dev tooling |
 

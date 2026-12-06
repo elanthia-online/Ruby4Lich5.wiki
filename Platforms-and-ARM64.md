@@ -15,7 +15,7 @@ Status as of 2026-11-20.*
 | RubyInstaller asset | `rubyinstaller-<ver>-x64.7z` | `rubyinstaller-<ver>-arm.7z` |
 | Production tag | `R4L5-gem-bundle-x64-mingw-ucrt` | `R4L5-gem-bundle-aarch64-mingw-ucrt` |
 | Manifest | **live**, read by default | **live since 2026-11-19**, opt-in only; promoted with x64 since 040.006.009 |
-| Installer | `Ruby4Lich5.exe` | **none yet** |
+| Installer | `Ruby4Lich5.exe`, or [`install.ps1`](Install-Scripts) | [`install.ps1`](Install-Scripts) (`-UseArmManifest` opts in to this manifest) |
 | Clients checked | all registered (16) | `v5_25_0`, `v5_25_1` (soak) + `ranged` |
 | `self_build_equivalent` | ox, curses | ox, curses, sqlite3 |
 
@@ -133,6 +133,12 @@ publish a partial target.
 
 ## Linux and macOS
 
-Not scheduled. The [design stance](Design-Decisions#platform-scope) is "Windows first, deliberately": Windows first, not Windows-only. The schema is already
+**Install script:** [`install.sh`](Install-Scripts) installs Ruby (prebuilt with rv on macOS 14+
+and on Linux with glibc 2.39+, compiled with rbenv elsewhere), Lich's gems and the latest Lich.
+It compiles the native gems on the user's machine from system packages; it uses no Ruby4Lich5
+gem artifacts and no manifest, and Lich's startup gem check doesn't enforce a manifest there.
+
+**Prebuilt gems:** not scheduled. The [design stance](Design-Decisions#platform-scope) is
+"Windows first, deliberately": Windows first, not Windows-only. The schema is already
 `platform × ABI`, so Linux/macOS would be new matrix cells, with their own native vendoring
 logic.
