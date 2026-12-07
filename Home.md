@@ -2,8 +2,9 @@
 
 **Ruby4Lich5 (R4L5)** is the installer and gem factory for
 [Lich5](https://github.com/elanthia-online/lich-5), the scripting proxy for DragonRealms and
-GemStone IV. Windows (x64) is supported today, and more platforms and architectures are
-planned. On Windows it builds **`Ruby4Lich5.exe`**: one installer that sets up Ruby 4, GTK3, the
+GemStone IV. Windows (x64) is supported today, with prebuilt gems; macOS and Linux have a
+one-command [install script](Install-Scripts) that builds the gems locally. More platforms and
+architectures are planned. On Windows it builds **`Ruby4Lich5.exe`**: one installer that sets up Ruby 4, GTK3, the
 native gems Lich needs (prebuilt, with no compiler required) and the latest Lich5.
 
 It also publishes the **gem manifest**. Every Lich 5.24.0 or later on Windows reads it at

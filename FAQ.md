@@ -3,8 +3,8 @@
 ## For players
 
 **What is Ruby4Lich5?**
-The installer for Lich5. It installs Ruby 4, GTK3 and the native gems Lich needs
-(prebuilt, so nothing compiles on your machine), then downloads the latest Lich5. On Windows that's `Ruby4Lich5.exe` (see
+The installer for Lich5. It installs Ruby 4, GTK3 and the native gems Lich needs, then
+downloads the latest Lich5. On Windows the gems are prebuilt, so nothing compiles; that's `Ruby4Lich5.exe` (see
 [Installing Ruby4Lich5](Installing-Ruby4Lich5)) or a one-command PowerShell script. On macOS
 and Linux, a one-command install script sets up Ruby and builds Lich's gems on your machine. See
 [Install scripts](Install-Scripts).
