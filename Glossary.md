@@ -19,7 +19,7 @@
 | **Promotion plan** | `promotion-plan.json`: `candidate_sha256`, `live_sha256`, `rollback_sha256`, `change_sha256`, `changes`, `package_policy_changes` |
 | **Rollback** | The approved manifest that promote restores if upload/readback fails. Kept in `gem-promotion-result` for 30 days. |
 | **Genesis** | A platform's first promotion, with no predecessor. See [Platforms](Platforms-and-ARM64#genesis). |
-| **Recover legs** | `current` (5.23.0), `oldest` (5.19.0), `ranged` (candidate's own lich-5 recovery). Each installs the candidate on a clean Windows runner. |
+| **Recover legs** | `current` (5.23.0), `oldest` (5.19.0), `ranged` (the candidate's lich-5 recovers its whole range-selected closure), and `ranged-default` / `ranged-default-gtk` (each recovers one real startup set derived from the pinned `gemcheck.rb`'s `startup_groups`: a `--no-gtk` start and a plain start). Each installs the candidate on a clean Windows runner. |
 | **Receipt** | Proof a recover leg ran (recovery receipts), or the installer build's `installer-release-receipt.json` |
 | **Skip marker** | Written by a recover leg excluded by platform scope. Never a receipt. |
 | **Unit** | A group of gems repaired as one piece, e.g. `gtk3-runtime` (11 gems in one zip) |
@@ -50,7 +50,7 @@
 | **Provenance** | `installer-provenance.json` on each installer |
 | **Installer version** | `RRR.GGG.CCC` (Ruby ABI, Gems counter, CI counter). See [Versioning](Installer-Versioning-and-Provenance). |
 | **Proposer** | `propose-installer-version.yaml` |
-| **Coordinator** | `release-installer.yml` (blocked on #53) |
+| **Coordinator** | `release-installer.yml`: one dispatch runs factory → promote → installer → publish with its own run token (#112); not yet used for a release |
 | **Release checks** | `release-check-older-ruby.yml`, `release-check-installer-acceptance.yml` |
 | **Reuse** | `accepted-candidate-tag`: copy unchanged accepted package bytes instead of rebuilding |
 | **Patch fingerprint** | SHA-256 over `patches/<name>/` files, recorded in `gem-build-metadata.json` |

@@ -77,8 +77,8 @@ Setup then:
    from older versions of the same install.
 4. Associates `.rb` and `.rbw` files with this Ruby, for your user only.
 5. Downloads the latest Lich5 release from GitHub, verifies it by SHA-256, and copies it to
-   the folder you chose. GitHub API rate limits are retried, and newer installers (#90,
-   once released) fall back to github.com pages.
+   the folder you chose. GitHub API rate limits are retried, and Setup falls back to
+   github.com release pages.
 
 If the Lich download fails, Ruby is still installed. The finish page says **"Lich was not
 installed"**, explains why, and tells you what to do. Run Setup again, or copy the staged

@@ -1,7 +1,7 @@
 # Recipes
 
 Step-by-step answers to "how do I...". Each recipe ends in the [Release runbook](Release-Runbook)
-unless it says otherwise. Verified against `72381b4`.
+unless it says otherwise. Verified against `615cf07`.
 
 **Contents**
 - [Bump a gem version](#bump-a-gem-version)
@@ -101,6 +101,7 @@ Needed only when lich-5 changes one of:
 - `lib/accepted_gem_policy.rb`
 - `lib/startup_policy_compatibility.rb`
 - `lib/archive*.rb`
+- `lib/gemcheck.rb` (pinned whole: any change, wording included, as lich-5#2545 was)
 
 Procedure: [Supported Lich clients § Re-pinning](Supported-Lich-Clients#re-pinning-the-contract-source).
 Model commits: `d902476`, the #103 series (`efd5e37`, `855a8c1`, `8c8ef53`): consumer
@@ -236,13 +237,12 @@ See [Package policy § How to set one](Package-Policy#how-to-set-one). Short ver
 
 Example: a `fetch-lich.ps1` fix. Merge the change, then follow
 [Release runbook § Installer-only release](Release-Runbook#installer-only-release).
-**#90 is waiting for exactly this.**
 
 ## Promote an aarch64-only change
 
 1. Factory with `platform=aarch64-mingw-ucrt`, `publish=true` (`genesis` left `false`).
-2. Inspect and promote with `platform=aarch64-mingw-ucrt`. Only `ranged` runs; `current`
-   and `oldest` write skip markers.
+2. Inspect and promote with `platform=aarch64-mingw-ucrt`. Only `ranged`, `ranged-default`
+   and `ranged-default-gtk` run; `current` and `oldest` write skip markers.
 3. Sync `manifest/aarch64-mingw-ucrt/R4L5-gem-manifest.json`.
 
 No installer and no lich-5 CI window: lich-5 CI binds only the x64 manifest.

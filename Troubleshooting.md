@@ -22,10 +22,11 @@ Error messages, what they mean, and what to do. For administrators, the authorit
 | Setup says "does not support silent installation" | `/SILENT` or `/VERYSILENT` was used | Run Setup interactively |
 | Finish page: **"Lich was not installed"** | The Lich download failed (often a GitHub API rate limit on shared/VPN networks) or the copy failed | Ruby is installed fine. Run Setup again later, choosing "Lich Installation Only", or follow the on-screen copy instruction. The Setup log has details. |
 | Lich asks to **repair gems** at startup | Installed gems are missing or below the manifest's accepted versions (normal after a Ruby4Lich5 promotion) | Accept the repair. Lich downloads verified gems, runs a helper, and relaunches. |
+| Lich 5.25.1 and earlier: *"Required gems X not installed. Exiting."* Lich after 5.25.1 (not yet released): *"The gem repair prompt was not answered within 2 minutes, so nothing was installed."* (or *"The gem repair was declined, …"* / *"Lich could not show the gem repair prompt, …"*), then "Not installed: …" / "Installed, but need a (version) repair: …" and the log path | The startup repair prompt wasn't approved (timed out, declined, or no dialog available) | Start Lich again and accept the repair. Details are in `<Lich folder>\temp\lich5-missing-gems.log` |
 | Repair keeps coming back | Something reverts the gems, or a download is blocked | Report it on lich-5 with the Lich log, your Ruby version (`ruby -v`) and `gem list` |
-| *"installed RubyInstaller gem X does not satisfy its inventory floor"* / `BELOW FLOOR` | Your Ruby's own gems are older than Lich accepts. Lich can't fix this. | Install the latest Ruby4Lich5 (or reinstall if you're already on it) |
+| *"Your Ruby is missing newer versions of gems that Ruby itself supplies"* / *"RubyInstaller gems below this Lich's floor"* (Lich 5.25.x); *"installed RubyInstaller gem X does not satisfy its inventory floor"* (Lich 5.24.x) / `BELOW FLOOR` | Your Ruby's own gems are older than Lich accepts. Lich can't fix this. | Install the latest Ruby4Lich5 (or reinstall if you're already on it) |
 | `CoverageError`: "accepted recovery policy does not cover required gem X; ask the release maintainer to restore supported-client coverage" | Your Lich declares a gem the live manifest doesn't serve | Report it on Ruby4Lich5. The supported-client gate should catch this before release. |
-| *"manifest has no target for Ruby 4.0 on aarch64-mingw-ucrt"* | Native ARM Ruby on an older Lich | Update Lich (5.24.x+ has a fallback; 5.25.0 can opt in to the ARM manifest) |
+| *"manifest has no target for Ruby 4.0 on aarch64-mingw-ucrt"* | Native ARM Ruby on an older Lich | Update Lich (5.24.x+ has a fallback; 5.25.0 and 5.25.1 can opt in to the ARM manifest, or use the PowerShell install script's `-UseArmManifest`) |
 | SmartScreen warns about `Ruby4Lich5.exe` | The installer isn't code-signed yet (#60) | Verify the SHA-256 against `installer-provenance.json` |
 | `ruby` not found in a new terminal | `PATH` changed after the terminal opened | Open a new terminal, or use `C:\Ruby4Lich5\current\bin\ruby.exe` |
 
@@ -35,7 +36,7 @@ A failed factory run never changes production. **Fix the cause, then dispatch fr
 
 | Message | Cause | Fix |
 |---|---|---|
-| "selected lich-5 reader differs from the reviewed vendored reader" / "... range policy differs ..." / "... recovery differs from reviewed range consumer" / "... archive reader differs from reviewed source" | The lich-5 commit changed a reviewed file | [Re-pin](Supported-Lich-Clients#re-pinning-the-contract-source), or use the pinned commit |
+| "selected lich-5 reader differs from the reviewed vendored reader" / "... range policy differs ..." / "... recovery differs from reviewed range consumer" / "... archive reader differs from reviewed source" / "... startup checker differs from reviewed gemcheck" | The lich-5 commit changed a reviewed file | [Re-pin](Supported-Lich-Clients#re-pinning-the-contract-source), or use the pinned commit |
 | "Reuse requires the currently accepted candidate." | `accepted-candidate-tag` isn't the live candidate | Use the live one, or leave it blank |
 | "RubyInstaller version must match target-ruby.json." | `ruby-installer-version` input ≠ config | Leave it blank, or update `target-ruby.json` |
 | "GTK version has no reviewed immutable source." | `ruby-gnome-version` isn't in `gtk_sources` | Add the source pin |
@@ -106,7 +107,7 @@ Don't publish. The check is read-only; re-run failed legs with `gh run rerun <id
 
 | Message | Meaning |
 |---|---|
-| Wizard failed or timed out, and the `install.log` tail shows "Failed to download Lich" | GitHub API error (e.g. 403 rate limit) in `fetch-lich.ps1`. Re-run the failed legs. |
+| Wizard failed or timed out, and the `install.log` tail shows "Lich was not installed: Setup could not download Lich from GitHub (…)" | GitHub API error (e.g. 403 rate limit) in `fetch-lich.ps1`. Re-run the failed legs. |
 | "installer showed a message box ..." | The box text is in the error |
 | "manifest ... is sha256:..., not the expected ..." / "Lich read manifest ..., not the draft's ..." | Live isn't the manifest the draft was built for. Something was promoted or restored after step 6. Investigate. |
 | "startup needed a repair ..." / "Lich did not reach the loaded state" | Baked gems don't satisfy the live manifest. Find the cause, delete the draft by id, and redo steps 6-7 (or step 1 if the candidate is wrong). |

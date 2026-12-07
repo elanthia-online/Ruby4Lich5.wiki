@@ -19,6 +19,7 @@ startup to check that its gems are correct, and repairs them if they are not.
 
 | I am... | Read |
 |---|---|
+| **A player on macOS or Linux** (or one command on Windows) | [Install scripts](Install-Scripts) · [FAQ](FAQ) |
 | **A player** installing or fixing Lich on Windows | [Installing Ruby4Lich5](Installing-Ruby4Lich5) · [Lich startup gem check](Lich-Startup-Gem-Check) · [FAQ](FAQ) |
 | **A lich-5 developer** changing gems or cutting a Lich release | [Architecture](Architecture) · [Supported Lich clients](Supported-Lich-Clients) · [Recipes](Recipes) |
 | **A Ruby4Lich5 administrator** cutting a release | [Release runbook](Release-Runbook) · [Troubleshooting](Troubleshooting) · [Workflows reference](Workflows-Reference) |
@@ -32,7 +33,7 @@ New to all of it? Read these in order: [Getting started](Getting-Started), then
 
 ## Current status
 
-*Snapshot: 2026-11-20, `main` at `72381b4`. Check [Releases](https://github.com/elanthia-online/Ruby4Lich5/releases)
+*Snapshot: 2026-12-07, `main` at `615cf07`. Check [Releases](https://github.com/elanthia-online/Ruby4Lich5/releases)
 and the linked issues for anything newer.*
 
 | Area | Status |
@@ -40,10 +41,10 @@ and the linked issues for anything newer.*
 | **Latest installer** | `R4L5-v040.006.009` (2026-12-02): Ruby 4.0.10 (RubyInstaller 4.0.10-1), GTK 4.4.0, x64 |
 | **x64 gem manifest** (`x64-mingw-ucrt`) | Live, read by every Lich 5.24.0+ by default |
 | **ARM64 gem manifest** (`aarch64-mingw-ucrt`) | Live since 2026-11-19 (genesis); on Ruby 4.0.10 and GTK 4.4.0 since 2026-12-02, released together with x64. **Opt-in only** during the R7 soak. See [Platforms and ARM64](Platforms-and-ARM64) |
-| **ARM64 installer** | Not yet. Waits on the bootstrap installer design ([#70](https://github.com/elanthia-online/Ruby4Lich5/issues/70)) |
-| **Release automation** | Manual, by administrators. The coordinator waits on [#53](https://github.com/elanthia-online/Ruby4Lich5/issues/53) |
+| **ARM64 installer** | `Ruby4Lich5.exe` for ARM64: not yet ([#70](https://github.com/elanthia-online/Ruby4Lich5/issues/70)). The PowerShell [install script](Install-Scripts) installs native ARM64 Ruby and gems today |
+| **Release automation** | Manual so far. The coordinator (`release-installer.yml`) has been usable since #112 (no stored token, [#53](https://github.com/elanthia-online/Ruby4Lich5/issues/53) closed); not yet used for a release |
 | **Code signing** | Not yet. Preparation for SignPath Foundation is tracked in [#60](https://github.com/elanthia-online/Ruby4Lich5/issues/60) |
-| **Unreleased merged work** | #90: installer's Lich download survives GitHub rate limits. Needs an installer-only release |
+| **Unreleased merged work** | #111 (five recover legs, ranged startup sets) and #112 (token-free coordinator): release tooling only, no installer change pending. The install scripts (#97/#98) publish through GitHub Pages, not a release |
 
 ---
 

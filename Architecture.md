@@ -1,6 +1,6 @@
 # Architecture
 
-*Verified against `main` at `72381b4`. The design history and rationale (Phases 1-7) live in
+*Verified against `main` at `615cf07`. The design history and rationale (Phases 1-7) live in
 [Design decisions](Design-Decisions).*
 
 ## The two-repo system

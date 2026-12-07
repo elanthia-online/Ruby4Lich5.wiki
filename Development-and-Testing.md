@@ -1,6 +1,6 @@
 # Development and testing
 
-*Verified at `72381b4`.*
+*Verified at `615cf07`.*
 
 ## Setup
 
@@ -27,8 +27,8 @@ inside RSpec.
 
 | Suite | Command | Location | Notes |
 |---|---|---|---|
-| RSpec | `bundle exec rspec` | `spec/ruby4lich5/` (~78 files), `spec/curated_gems_seed_spec.rb`, `spec/fixtures`, `spec/support` | Main suite. Many specs compare generated output with **checked-in** manifests and config byte for byte. |
-| Pester | `Invoke-Pester spec/powershell` | `spec/powershell/*.Tests.ps1` (~25 files) | CI runs it under **both** Windows PowerShell 5.1 and pwsh 7. Keep scripts 5.1-compatible. |
+| RSpec | `bundle exec rspec` | `spec/ruby4lich5/` (~83 files), `spec/curated_gems_seed_spec.rb`, `spec/fixtures`, `spec/support` | Main suite. Many specs compare generated output with **checked-in** manifests and config byte for byte. |
+| Pester | `Invoke-Pester spec/powershell` | `spec/powershell/*.Tests.ps1` (~24 files) | CI runs it under **both** Windows PowerShell 5.1 and pwsh 7. Keep scripts 5.1-compatible. |
 | JS | `node --test spec/javascript/*.test.cjs` | `installer-release.test.cjs`, `release-common.test.cjs` | Coordinator/release logic. RSpec runs these too (`spec/ruby4lich5/installer_release_automation_spec.rb`), so **RSpec needs `node` on `PATH`**. |
 | RuboCop | `bundle exec rubocop` | `.rubocop.yml`, custom `.rubocop/cops/ascii_only_source.rb` | **ASCII-only source** |
 

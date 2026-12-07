@@ -1,7 +1,7 @@
 # Installer internals
 
 *`Ruby4Lich5-installer.iss`, `.github/workflows/build-ruby4lich5-installer.yaml`,
-`fetch-lich.ps1`, `update-ruby-path.ps1`. Verified at `72381b4`. For the player view, see
+`fetch-lich.ps1`, `update-ruby-path.ps1`. Verified at `615cf07`. For the player view, see
 [Installing Ruby4Lich5](Installing-Ruby4Lich5).*
 
 ## The baked model
@@ -18,6 +18,7 @@ The installer doesn't compile anything or ship MSYS2:
 ### Inputs
 | Input | Meaning |
 |---|---|
+| `release-request` | Blank for a manual dispatch. Set only by the coordinator (`r4l5-release-<run id>-1-<phase>`) |
 | `gem-source` | `accepted-candidate` (release builds) or `actions` (a tested Actions artifact; test builds) |
 | `gem-candidate-tag` | The exact accepted candidate tag. Never a production tag. Its manifest must equal the **live** manifest (`Resolve-AcceptedGemCandidate`). |
 | `gem-build-run-id` | For `gem-source=actions` |
@@ -75,7 +76,7 @@ same version from a new run, delete the draft **by id**.
 2. **Lich** (`lich` component):
    - Run `fetch-lich.ps1` in `{tmp}`, showing a marquee progress bar and live status text.
    - The script resolves the latest `elanthia-online/lich-5` release (retrying on transient
-     failures; #90 adds a github.com page fallback for API rate limits).
+     failures, with a github.com page fallback for API rate limits).
    - It verifies the `lich-5.zip` SHA-256 and extracts to `{app}\R4LInstall\Lich5`.
    - Then `xcopy` copies the result to the chosen folder. It calls `xcopy.exe` directly, not
      through `cmd /c`, so `%VAR%` in folder names isn't expanded.

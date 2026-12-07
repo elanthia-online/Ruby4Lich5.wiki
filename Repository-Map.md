@@ -1,6 +1,6 @@
 # Repository map
 
-*`elanthia-online/Ruby4Lich5` at `72381b4`.*
+*`elanthia-online/Ruby4Lich5` at `615cf07`.*
 
 ## Top level
 
@@ -12,7 +12,7 @@
 | `manifest/` | Checked-in **copies** of live manifests (lag until the sync PR) |
 | `vendor/lich5/` | Byte-exact lich-5 code and pins (below) |
 | `patches/` | Curated GTK source patches: `cairo`, `cairo-gobject`, `gio2`, `glib2` (`dll-path-and-require-abi.rb`), `gobject-introspection`, `gtk3`, `pango` |
-| `lib/ruby4lich5/` | Core Ruby library (~62 files) |
+| `lib/ruby4lich5/` | Core Ruby library (~64 files) |
 | `bin/` | CLIs called by workflows (~35) |
 | `*.ps1` | PowerShell for workflows and the installer |
 | `Ruby4Lich5-installer.iss`, `fly64.ico` | Inno Setup script + icon |
@@ -20,7 +20,7 @@
 | `site/` | Published to `ruby4lich5.elanthia.online` by GitHub Pages: `install.sh`, `install.ps1` ([Install scripts](Install-Scripts)) and an `index.html` redirect to the repository |
 | `.github/` | Workflows, composite actions, helper scripts; `CODEOWNERS` (administrator review for `site/` and `.github/`) |
 | `.rubocop/cops/ascii_only_source.rb` | Custom cop |
-| `Gemfile`, `Rakefile`, `.ruby-version` (4.0.9) | Dev tooling |
+| `Gemfile`, `Rakefile`, `.ruby-version` (4.0.10) | Dev tooling |
 
 ## `config/`
 
@@ -45,10 +45,12 @@
 | `dependency_recovery.rb` | 5.23.0 `current` consumer |
 | `dependency_recovery-v5.19.0.rb` | 5.19.0 `oldest` consumer |
 | `dependency_recovery-ranged.rb` | Current lich-5 recovery (ranged consumer) |
+| `gemcheck.rb`, `gemcheck-v5.19.0.rb` | Startup checkers of the `current` / `oldest` consumers |
+| `gemcheck-ranged.rb` | Current lich-5 `lib/gemcheck.rb`, pinned whole (source of the ranged startup sets) |
 | `recovery_unit_policy.rb`, `accepted_gem_policy.rb`, `startup_policy_compatibility.rb` | Policy code |
 | `archive-reader/` | lich-5's archive reader (`lib/archive*.rb`) |
 | `contract-source.json` | Pinned lich-5 commit + `reader_sha256` |
-| `ranged-source.json` | Per-file SHA-256s of the ranged consumer + archive reader |
+| `ranged-source.json` | Per-file SHA-256s of the ranged consumer (incl. `gemcheck.rb`) + archive reader |
 | `supported-startup-clients/vX.Y.Z/` | Byte-exact per-release files for each registered client |
 
 ## `lib/ruby4lich5/` by area
@@ -61,7 +63,7 @@
 | Building | `NativeGemPreparer`, `GemspecNormalizer`, `PatchApplier`, `PatchGenerator`, `PatchFingerprint`, `Msys2Bootstrap`, `Msys2PackageListArtifact`, `Glib2Reachability`, `NativeGemDigestFetcher`, `StagedGemSpecFinder`, `StagedClosureRevalidator`, `GemInspector` |
 | Smoke | `SmokeRunner`, `SmokeContract`, `RuntimeSmoke`, `BundledTestRunner`, `Sqlite3Parity` |
 | Manifest | `GemManifestGenerator`, `GemManifestValidator`, `PackagePolicy`, `LifecyclePolicy`, `DeliveryMap` |
-| Promotion & recovery | `PromotionPlan`, `ReplacementPlan`, `RecoveryConsumers`, `RecoveryReceipts`, `RecoverySequence`, `Sqlite3RecoveryUpdate`, `SupportedStartupPolicy`, `PublishedStartupReleases`, `RegistryPolicyGate` |
+| Promotion & recovery | `PromotionPlan`, `ReplacementPlan`, `RecoveryConsumers`, `RecoveryReceipts`, `RecoverySequence`, `Sqlite3RecoveryUpdate`, `SupportedStartupPolicy`, `PublishedStartupReleases`, `RegistryPolicyGate`, `StartupGroups`, `StartupSetRecovery` |
 | Installer | `InstallerInventoryCheck` |
 | Utilities | `RubygemsClient`, `VerifiedHttps`, `SubprocessRunner`, `ExecutablePath`, `DigestFormat`, `SafeToken` |
 

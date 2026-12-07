@@ -73,6 +73,12 @@ Ruby4Lich5 runs each published release's real policy code against every candidat
 Only if one of the reviewed files changed. Registering and re-pinning are different things.
 See [the table](Supported-Lich-Clients#three-kinds-of-pin-dont-mix-them-up).
 
+**Can I skip the startup gem check while developing?**
+On lich-5 main after 5.25.1 (not in 5.25.1; lich-5#2514): `--bypass-gemcheck` or
+`LICH_BYPASS_GEMCHECK=1`. It skips the check and its repairs, so a missing gem fails where it
+loads. For a session Saga starts, set the variable. See
+[Lich startup gem check](Lich-Startup-Gem-Check).
+
 **Can I re-run a failed promote?**
 **No. Never.** Start again from inspect. See [Troubleshooting](Troubleshooting#promote-failures).
 
