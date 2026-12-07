@@ -1,16 +1,15 @@
 # Roadmap
 
-*Built from the open issues as of **2026-11-20**. The issues are the source of truth. This
+*Built from the open issues as of **2026-12-07**. The issues are the source of truth. This
 page summarizes them.*
 
 | Issue | Theme | State |
 |---|---|---|
-| [#62](https://github.com/elanthia-online/Ruby4Lich5/issues/62) | **ARM64 (`aarch64-mingw-ucrt`) support**: the planner issue | Genesis done; **R7 soak starting** |
-| [#70](https://github.com/elanthia-online/Ruby4Lich5/issues/70) | **Bootstrap installer** + safe gem retirement | Design proposed; decisions pending |
+| [#62](https://github.com/elanthia-online/Ruby4Lich5/issues/62) | **ARM64 (`aarch64-mingw-ucrt`) support**: the planner issue | Genesis done; **R7 soak running** (1 volunteer report; stopping rule undecided) |
+| [#70](https://github.com/elanthia-online/Ruby4Lich5/issues/70) | **Bootstrap installer** + safe gem retirement | Design decided (2026-11-13); not started. Form to be re-decided given #97/#98 |
 | [#60](https://github.com/elanthia-online/Ruby4Lich5/issues/60) | **Code signing** via SignPath Foundation | Preparation; not applied yet |
-| [#53](https://github.com/elanthia-online/Ruby4Lich5/issues/53) | Token-free release coordinator | Design agreed; not started |
-| [#59](https://github.com/elanthia-online/Ruby4Lich5/issues/59) | Realistic startup sets in the ranged recovery gate | Low priority |
-| — | Installer-only release for merged #90 | Ready whenever |
+| [#53](https://github.com/elanthia-online/Ruby4Lich5/issues/53) | Token-free release coordinator | Done (#112); not yet run live |
+| [#59](https://github.com/elanthia-online/Ruby4Lich5/issues/59) | Realistic startup sets in the ranged recovery gate | Done (#111) |
 
 ---
 
@@ -24,20 +23,28 @@ replaces lich-5#2309's lenient fallback.
 - ARM runner, build lane, GTK DLL closure, clean smoke and sqlite3 parity (R4-R5);
 - per-platform client scopes and receipts;
 - the genesis path (R6);
-- 5.25.0 registered and put in `soak` (R6d), and 5.25.1 with it on 2026-12-02 (#107);
+- 5.25.0 registered and put in `soak` (R6d), and 5.25.1 with it on 2026-12-03 (#107);
 - **genesis promoted the first ARM manifest on 2026-11-19;**
 - the first ordinary ARM promotion shipped with x64 in 040.006.009 (2026-12-02): Ruby 4.0.10,
   GTK 4.4.0.
 
 **Next:**
 1. **R7 soak.** Volunteers on Lich 5.25.0 or 5.25.1 + native ARM Ruby opt in with
-   `LICH_GEM_MANIFEST_URL`. The stopping rule must be decided first. Proposed: ≥3 machines,
-   fresh + existing installs, 7 clean days each, no repair loop, GTK working.
+   `LICH_GEM_MANIFEST_URL`; `site/install.ps1 -UseArmManifest` sets this (#98). The stopping
+   rule must be decided first. Proposed: ≥3 machines, fresh + existing installs, 7 clean days
+   each, no repair loop, GTK working.
 2. End the soak: take `v5_25_0` and `v5_25_1` out of `soak`.
 3. **L2 (lich-5):** choose the manifest URL by `Gem::Platform.local`.
 4. **L3 (lich-5):** an ARM contract lane in lich-5 CI.
 5. Make the proposer, provenance workflow and pin audit aware of platform 2.
 6. **ARM installer:** folded into #70.
+7. **R8:** the coordinator runs both lanes. Unblocked by #112; it waits on the first live x64
+   coordinator run.
+
+**Next lich-5 release:** it ships lich-5#2545, a `gemcheck.rb` change already pinned at
+`837ff41`. Register it, and probably add it to `soak`, before the next promotion. Until then,
+no published lich-5 tag passes the factory: the pinned `gemcheck.rb` (sha256 `3dead4a5...`)
+differs from v5.25.0's and v5.25.1's, so build from `837ff41` or later.
 
 **Risk:** when L2 ships, ARM users jump from no enforcement to full enforcement.
 Hand-installed gems below the floors trigger a forced repair.
@@ -65,7 +72,8 @@ Details: [Platforms and ARM64](Platforms-and-ARM64).
 5. Swap in only on success: re-point `current`, update `PATH` and associations. The previous
    runtime stays untouched on failure.
 
-**Decisions open** (recommendation first):
+**Decisions** (answered on #70, 2026-11-13; all recommendations accepted, D2 with a fallback
+to the validated release and D3 with a 7zr.exe fallback):
 
 | # | Decision | Recommended | Alternative |
 |---|---|---|---|
@@ -73,9 +81,12 @@ Details: [Platforms and ARM64](Platforms-and-ARM64).
 | D2 | Lich version | Latest Lich within a range promotion validated; Setup refuses outside it | Pin an exact Lich in the recipe |
 | D3 | RubyInstaller form | `.7z` (no ARP entry, no Start menu icon, no `icacls` reset; the `.exe` has an x64 engine that won't run on Win10 ARM) | RubyInstaller `.exe` |
 | D4 | How gems install | Replay the factory install loop from published assets (no lich-5 change) | A new lich-5 "provision" mode (~30-80 lines) |
-| D5 | Artifact URLs | Promotion requires every served URL to be immutable (candidate tag or rubygems.org). 6 x64 units still use the mutable production zip. | — |
+| D5 | Artifact URLs | Promotion requires every served URL to be immutable (candidate tag or rubygems.org). 4 of 15 x64 units (ascii_charts, concurrent-ruby, os, webrick) still use the mutable production zip; aarch64 has none. | — |
 | D6 | Provenance check | lich-5 validates **recipe ↔ live manifest** and **installer supports recipe schema**, so promotions stop forcing installer rebuilds. Old provenance fields are kept during the transition. | Keep today's coupling |
 | D7 | Upgrades | Replace emulated-x64 trees on ARM hardware. Add `[UninstallDelete]` for runtime-created trees. Keep refusing silent installs. | — |
+
+**Before starting the Inno bootstrap,** decide whether `install.ps1` (#97/#98) replaces it, in
+whole or in part.
 
 **Gem retirement guards come first.** See [Gem lifecycle](Gem-Lifecycle-and-Retirement#guards-planned-before-the-first-retirement-70).
 The first expected retirement is the **whole GTK3 suite**, so the guards must hold on both
@@ -151,38 +162,31 @@ lean on lich-5's history (since 2005, BSD-3, 45 forks, community links).
 
 ## 4. Release coordinator (#53)
 
-`release-installer.yml` would run the whole release with two environment approvals. It
-can't start its child workflows today: they accept only an administrator's own dispatch, and
-a workflow-to-workflow dispatch runs as the Actions bot.
+**Done (#112, 2026-12-07; #53 closed).**
+- The coordinator dispatches its children with its own run token (`actions: write` on
+  `prepare` and `promote_and_build`). No secrets.
+- Children accept such a dispatch through `InstallerRelease#authorizeDispatch` only when it
+  names an in-progress, admin-started, first-attempt coordinator run on `main`.
+- Promote also needs that run's `r4l5-recovery-promotion` approval. Promote and installer
+  inputs are bound to `release-request.json`, and factory inputs to a `factory-request`
+  artifact.
+- The coordinator's `publish_latest` holds the x64 lock. Manual writes still don't.
+- The runbook sections are in `RELEASING.md` §§1-4.
 
-**Declined:** storing an admin PAT (any branch could read it).
+**Declined earlier:** storing an admin PAT (any branch could read it).
 
-**Agreed design:**
-- The coordinator dispatches children with its own per-run token.
-- Children also accept a bot dispatch whose `release-request` names a verified in-flight
-  coordinator run: same repo, `release-installer.yml`, `main`, admin-started, first attempt,
-  still running.
-- Promote additionally requires that run's recorded `r4l5-recovery-promotion` approval.
-
-Both environments already exist.
-
-When it lands:
-- the runbook's four coordinator sections get written;
-- manual writes (publish, restore) finally hold the concurrency lock;
-- releases run end to end with no secrets.
+It has not run live yet. That first run is also R8's prerequisite.
 
 ---
 
 ## 5. Ranged gate realism (#59)
 
-The `ranged` recover leg recovers the **entire** closure in one transaction. Real startup
-recovers only `required_dependencies([:default])` or `[:default, :gtk]`. The proposal:
-- derive those sets from the pinned lich-5 source;
-- run each on a clean Ruby;
-- record the groups in the receipts;
-- possibly do the same for `current`/`oldest`.
+**Done (#111, 2026-12-07; #59 closed).** The `recover` matrix adds `ranged-default` and
+`ranged-default-gtk`, derived from the vendored `gemcheck.rb` (`StartupGroups`). Receipts
+record groups and covered/supplied roots. `gemcheck.rb` is now pinned whole (re-pin on any
+lich-5 change).
 
-The current gate is stricter than reality, so this is not urgent.
+Not done: the same for `current`/`oldest`.
 
 ---
 

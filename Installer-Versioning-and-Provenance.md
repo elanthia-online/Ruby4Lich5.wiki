@@ -1,7 +1,7 @@
 # Installer versioning and provenance
 
 *`.github/workflows/propose-installer-version.yaml`, `bin/record_installer_contract.rb`.
-Verified against `R4L5-v040.005.008`.*
+Verified against `615cf07`; examples from `R4L5-v040.005.008`.*
 
 ## Version format: `RRR.GGG.CCC`
 
@@ -17,6 +17,7 @@ lich-5 doesn't.
 **Counters are independent and never reset.** It isn't semver:
 - `040.004.006` → `040.004.007`: CI only.
 - `040.004.007` → `040.005.008`: Gems and CI.
+- `040.005.008` → `040.006.009`: Gems and CI.
 
 **Baseline:** the **highest-numbered published** release tagged `R4L5-vNNN.NNN.NNN` (not a
 draft, not a prerelease). That's usually GitHub "Latest", but not always: an administrator
@@ -38,6 +39,13 @@ During a release you **re-run** an existing PR run **after promote**:
   proposal skipped".
 - "Version proposal unavailable" means a transient API failure or missing provenance. Re-run
   once, then compute by hand using the table above.
+
+**With the coordinator** (`release-installer.yml`), the version is an input fixed before
+promote, so the proposer can't run first. Apply the rules by hand from the same baseline.
+Gems is always +1, since a coordinator run always promotes a new candidate. Then re-run the
+proposer while `approve_latest` waits. If it proposes another version, reject
+`r4l5-installer-latest`, delete the draft by id, and build, accept and publish the proposed
+version by hand.
 
 ```sh
 R=elanthia-online/Ruby4Lich5

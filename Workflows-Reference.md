@@ -1,20 +1,21 @@
 # Workflows reference
 
-*`.github/workflows/`, verified at `72381b4`. All release workflows refuse non-admin actors
-through `.github/actions/require-admin-dispatch`. Platform-aware ones use
-`.github/actions/select-target-platform`. All `uses:` are pinned to SHAs.*
+*`.github/workflows/`, verified at `615cf07`. All release workflows refuse non-admin actors
+through `.github/actions/require-admin-dispatch` (`InstallerRelease#authorizeDispatch`), which
+also accepts a `github-actions[bot]` child dispatch bound to an in-progress coordinator run.
+Platform-aware ones use `.github/actions/select-target-platform`. All `uses:` are pinned to SHAs.*
 
 ## Release pipeline
 
 | Workflow | Name | Trigger | Writes | Jobs |
 |---|---|---|---|---|
 | `ruby4-bundled-gems-suite.yml` | Build Ruby4 Bundled Gems Suite | dispatch (admin) | candidate prerelease (`publish=true`) | `select_platform` → `build_ruby4_bundled_gems_suite` → `smoke_ruby4_bundled_gems_suite` → `publish_ruby4_bundled_gems_suite` |
-| `promote-gem-candidate.yml` | Inspect or promote a tested gem candidate | dispatch (admin) | live manifest (`mode=promote`) | `inspect` → `recover` ×3 → `promote` |
-| `release-check-older-ruby.yml` | Release check: older RubyInstaller load | dispatch | — | `older_ruby` |
+| `promote-gem-candidate.yml` | Inspect or promote a tested gem candidate | dispatch (admin) | live manifest (`mode=promote`) | `inspect` → `recover` ×5 (`current`, `oldest`, `ranged`, `ranged-default`, `ranged-default-gtk`) → `promote` |
+| `release-check-older-ruby.yml` | Release check: older RubyInstaller load | dispatch (admin) | — | `older_ruby` |
 | `propose-installer-version.yaml` | Propose Installer Version | `pull_request` only | PR comment | — |
 | `build-ruby4lich5-installer.yaml` | Build Ruby4Lich5 Installer (baked) | dispatch (admin) | installer draft (default branch) | `preflight_version` → `build_installer` → `draft_release` |
-| `release-check-installer-acceptance.yml` | Release check: installer acceptance | dispatch | — | `plan` → `acceptance` (matrix of Lich legs) |
-| `release-installer.yml` | Release Ruby4Lich5 installer (coordinator) | dispatch | everything | `preflight_version` → `prepare` → `promote_and_build` (env `r4l5-recovery-promotion`) → `approve_latest` (env `r4l5-installer-latest`) → `publish_latest`. **Can't run yet (#53).** |
+| `release-check-installer-acceptance.yml` | Release check: installer acceptance | dispatch (admin) | — | `plan` → `acceptance` (matrix of Lich legs) |
+| `release-installer.yml` | Release Ruby4Lich5 installer (coordinator) | dispatch (admin) | everything | `preflight_version` → `prepare` → `promote_and_build` (env `r4l5-recovery-promotion`) → `approve_latest` (env `r4l5-installer-latest`) → `publish_latest`. Dispatches its children with its own run token (`actions: write` on `prepare` and `promote_and_build`); no stored secret (#112). Not yet run live. |
 
 Details: [Gem factory](Gem-Factory), [Promotion and recovery gates](Promotion-and-Recovery-Gates),
 [Installer internals](Installer-Internals), [Release runbook](Release-Runbook).
@@ -45,15 +46,18 @@ Details: [Gem factory](Gem-Factory), [Promotion and recovery gates](Promotion-an
 workflow, and by manual dispatch.
 
 - **`lint`:** `bash -n` and ShellCheck on `install.sh`.
-- **`test`:** `install.sh` piped into bash as users run it, on Ubuntu 26.04/24.04/22.04 (x64 and
-  ARM), Debian 12 and 13, Fedora 43 and Arch containers, and macOS 26/15 (Apple Silicon, plus
-  Intel with `--no-gtk`). Each leg asserts which Ruby manager was chosen (rv or rbenv), checks
+- **`test`:** `install.sh` piped into bash as users run it, on Ubuntu 26.04 and 24.04 (x64 and
+  ARM) and 22.04 (x64), Debian 12 and 13, Fedora 43 and Arch containers, and macOS 26/15
+  (Apple Silicon, plus Intel with `--no-gtk`). Each leg asserts which Ruby manager was chosen (rv or rbenv), checks
   Lich and its gems from a fresh login shell, then reruns the script and checks the in-place
   upgrade.
 - **`windows`:** `install.ps1` under Windows PowerShell 5.1 on x64 and ARM64, including
-  `-RubyDir`, `-AddShortcut`, `-DevKit`, `-UseArmManifest`, a rerun and `-Uninstall`.
+  `-RubyDir`, `-AddShortcut`, `-DevKit`, `-UseArmManifest`, a rerun, and uninstall
+  through the saved `uninstall.ps1` (with and without `-RemoveLich`).
 - **`publish`:** on `main` only (not pull requests), after `test` and `windows` pass, deploys
-  `site/` to Pages (`ruby4lich5.elanthia.online`) in the `github-pages` environment. It skips
+  `site/` to Pages in the `github-pages` environment. Pages is live:
+  https://ruby4lich5.elanthia.online serves `install.sh` and `install.ps1`. The first publish
+  (run 47922165726, after #97 and #98 merged) succeeded on 2026-12-07. It skips
   the deploy if `site/` on `main` has moved on since the run's commit. A manual dispatch must
   come from an administrator on the default branch.
 
@@ -68,6 +72,8 @@ may merge it, or re-run the push run on `main`, and that publishes it.
 |---|---|
 | `gem-manifest-promotion-<platform>` | every promote run for that platform (the group is named from the `platform` input). The installer's `draft_release` and the coordinator's `publish_latest` join the x64 group only. An x64 and an aarch64 promote don't serialize each other. |
 | `publish-ruby4-bundled-gems-suite-<platform>` | factory publish |
+| `r4l5-release-coordinator` | the whole coordinator run (one at a time; a run waiting for acceptance is not cancelled) |
+| `pages`, `install-script-<ref>` | `install-script.yml` publish; per-ref CI (PR runs cancel in progress) |
 
 Manual `gh` writes can't join these groups. See [Release runbook § Before you start](Release-Runbook#before-you-start).
 
@@ -75,7 +81,7 @@ Manual `gh` writes can't join these groups. See [Release runbook § Before you s
 
 | Environment | Reviewers | Used by |
 |---|---|---|
-| `r4l5-recovery-promotion` | named administrator **users** (any one; self-review allowed; `main` only) | genesis promote; the coordinator's `promote_and_build` |
+| `r4l5-recovery-promotion` | named administrator **users** (any one; self-review allowed; `main` only) | genesis promote; the coordinator's `promote_and_build`; a coordinator-dispatched promote checks that run's recorded approval |
 | `r4l5-installer-latest` | same | the coordinator's `approve_latest` |
 | `github-pages` | none; deployments only from `main` | `install-script.yml`'s `publish` |
 
@@ -87,7 +93,7 @@ coordinator.
 
 | Script | Role |
 |---|---|
-| `.github/scripts/installer-release.cjs`, `release-common.cjs` | Coordinator/draft/publish logic, environment and approval checks (JS-tested in `spec/javascript`) |
+| `.github/scripts/installer-release.cjs`, `release-common.cjs` | Coordinator/draft/publish logic, environment and approval checks, and child-dispatch authorization (`authorizeDispatch`) (JS-tested in `spec/javascript`) |
 | `.github/scripts/drive_installer.ps1` | UI Automation driver for the real Inno wizard (acceptance) |
 | `.github/scripts/lich_startup_probe.rb` | Starts Lich and records `run-*.json` markers |
 | `.github/scripts/manifest_digest_pin.rb` | Pins Lich's manifest reads to an expected digest during release checks |

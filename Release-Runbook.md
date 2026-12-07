@@ -2,11 +2,17 @@
 
 > **Authoritative version:** [`docs/RELEASING.md`](https://github.com/elanthia-online/Ruby4Lich5/blob/main/docs/RELEASING.md).
 > This page explains the same procedure with context. **Run the commands from the repo
-> document**, which is reviewed and updated with the code. Verified against `be236ac`.
+> document**, which is reviewed and updated with the code. Verified against `615cf07`.
 
-Only repository **administrators** can run these workflows. Releases are **manual** today: the
-`release-installer.yml` coordinator can't run until [#53](https://github.com/elanthia-online/Ruby4Lich5/issues/53)
-lands. Every release so far has used this path. The model runs are recorded in
+Only repository **administrators** can start these workflows. There are two paths:
+
+- The **coordinator** (`release-installer.yml`, token-free since #112) runs an x64 release end
+  to end with two environment approvals. It has not run live yet. See
+  [Release with the coordinator](#release-with-the-coordinator).
+- The **manual** path below. It's the fallback, and the only path for aarch64 promotions,
+  installer-only releases and recovery after a failed coordinator run.
+
+Every release so far used the manual path. The model runs are recorded in
 [#62](https://github.com/elanthia-online/Ruby4Lich5/issues/62) (040.004.007, 040.005.008) and
 [#101](https://github.com/elanthia-online/Ruby4Lich5/issues/101) (040.006.009, both platforms).
 
@@ -15,8 +21,9 @@ lands. Every release so far has used this path. The model runs are recorded in
 | Change | Path |
 |---|---|
 | x64 manifest changes (gem bump, minimum, rebuild, Ruby bump) | **Full release**: steps 1-10 |
+| x64 manifest change, full release, x64 only | **Coordinator**: `gh workflow run release-installer.yml --repo $R --ref main -f lich5-commit=$LICH5 -f installer-version=$VERSION [-f accepted-candidate-tag=$ACCEPTED]`, then steps 9-10 by hand. See [Release with the coordinator](#release-with-the-coordinator). |
 | Only installer inputs change (`.iss`, `fetch-lich.ps1`, ...), live manifest unchanged | **[Installer-only release](#installer-only-release)** |
-| aarch64 manifest changes | Steps 1, 2 and 4 with `platform=aarch64-mingw-ucrt`, then step 9 (step 3 has no aarch64 option). **No installer, no lich-5 CI window.** |
+| aarch64 manifest changes | Steps 1, 2 and 4 with `-f platform=aarch64-mingw-ucrt` (in step 1, leave out `accepted-candidate-tag`), then step 9 (step 3 has no aarch64 option). **No installer, no lich-5 CI window.** |
 | A change that reaches both platforms (new RubyInstaller, Ruby-GNOME bump, lich-5 lock refresh) | **Full release for x64, plus the aarch64 steps in the same release.** Promote x64 then aarch64 once both have passed inspect. See `RELEASING.md` § Both platforms. |
 | First manifest for a new platform | **Genesis**; see [Platforms and ARM64](Platforms-and-ARM64#genesis) |
 
@@ -46,7 +53,9 @@ Keep every recorded value in one place, such as a draft of the release-record co
 R=elanthia-online/Ruby4Lich5
 ```
 
-Always dispatch with `--ref main`. Every release workflow refuses non-admin actors. The
+Always dispatch with `--ref main`. Every release workflow refuses non-administrator dispatch
+and rerun actors, except a child dispatch from an in-progress coordinator run (see
+`RELEASING.md` § Coordinator dispatches). Leave `release-request` blank on a manual dispatch. The
 factory and installer build don't refuse other branches, but a release must never use one.
 
 ---
@@ -57,6 +66,13 @@ factory and installer build don't refuse other branches, but a release must neve
   `git show origin/main:vendor/lich5/contract-source.json | jq -r .commit`. Any commit whose
   reviewed files are identical also works (see [Supported Lich clients](Supported-Lich-Clients#re-pinning-the-contract-source)).
   For a gem bump, use the lich-5 commit with the new lock.
+- **`gemcheck.rb` is pinned whole.** Any lich-5 change to `lib/gemcheck.rb`, wording included,
+  needs a re-pin before the factory builds against that commit. If `startup_groups` or
+  `required_dependencies` changed, check `Ruby4Lich5::StartupGroups.sets_for` and add any new
+  `ranged-<groups>` leg to the `recover` matrix. See `RELEASING.md` § Before you start.
+  **Today no published lich-5 tag passes the factory:** the pinned `gemcheck.rb` (sha256
+  `3dead4a5...`, lich-5 `837ff41`) differs from v5.25.0's and v5.25.1's. Build from `837ff41`
+  or later until the next lich-5 release.
 - **Accepted candidate (`ACCEPTED`)**, optional, for reuse. It must be the candidate whose
   manifest is live now:
   ```sh
@@ -71,8 +87,8 @@ factory and installer build don't refuse other branches, but a release must neve
 - **Time.** Steps 4-8 open the lich-5 CI red window.
 - **Nobody else is releasing.** Manual writes (a rollback restore, the publish) can't join
   the `gem-manifest-promotion-<platform>` concurrency groups (one per platform; the
-  installer's draft and publish jobs use the x64 one). Agree with the other
-  administrators, then check that nothing is running. This must print nothing:
+  installer build's `draft_release` job and the coordinator's `publish_latest` job use the x64
+  one). Agree with the other administrators, then check that nothing is running. This must print nothing:
   ```sh
   for w in promote-gem-candidate.yml build-ruby4lich5-installer.yaml release-installer.yml; do
     for s in requested queued pending waiting in_progress; do
@@ -109,7 +125,8 @@ jq '{candidate_tag, candidate_sha256, live_sha256, change_sha256, source_sha}' i
 - Record the three hashes, `package_policy_changes`, and the changed packages. The jq query
   in `RELEASING.md` step 2 prints `added`/`removed` lines tagged `native` or `pure`.
 - **For x64, any `native` line means step 3 is required.** (Step 3 has no aarch64 option.)
-- **Pass:** `inspect` and all three `recover` legs succeed, `live_sha256` equals the current
+- **Pass:** `inspect` and all five `recover` legs (`current`, `oldest`, `ranged`,
+  `ranged-default`, `ranged-default-gtk`) succeed, `live_sha256` equals the current
   live digest, and the changes are exactly what you meant to ship.
 
 ## Step 3: Older-RubyInstaller load check
@@ -241,8 +258,8 @@ bundle exec rspec     # some specs compare against this file; fix them if needed
 ```
 
 If both platforms were promoted, one PR can sync both copies (#105). #105 had to fix two
-specs that hard-coded the old manifest's contents (`sequel` as a zip unit, redis 6.0.0); make
-such a spec read the value from the manifest.
+specs that hard-coded the old manifest's contents (`sequel` and `kramdown` as zip units, redis
+6.0.0); make such a spec read the value from the manifest.
 
 ## Step 10: Clear lich-5 CI
 
@@ -297,10 +314,41 @@ Use this when only installer inputs changed and the live manifest stays the same
 3. **Steps 6-8** as written. In step 6, `recovery_manifest_sha256` = the live manifest digest.
 4. **lich-5 CI:** just confirm main is green.
 
+## Release with the coordinator
+
+`release-installer.yml` releases **x64 only**, with one administrator dispatch. It dispatches
+each child workflow with its own run's token, so no secret is stored. Setup, the dispatch
+checks and every failure case are in `RELEASING.md` §§1-4.
+
+```sh
+gh workflow run release-installer.yml --repo $R --ref main \
+  -f lich5-commit=$LICH5 -f installer-version=$VERSION -f accepted-candidate-tag=$ACCEPTED
+```
+
+- **Version:** choose it by hand before you dispatch (see
+  [Installer versioning](Installer-Versioning-and-Provenance)). Gems is always +1.
+- **Don't push to `main`** until the last child is dispatched. Each dispatch refuses a moved
+  `main`.
+
+| # | Job | What it does | Before you approve |
+|---|---|---|---|
+| 1 | `preflight_version` | Refuses a version that's already a tag, draft or release | — |
+| 2 | `prepare` | Factory (step 1), then inspect (step 2) | — |
+| 3 | `promote_and_build` | Waits for `r4l5-recovery-promotion`, then promote (step 4) and the installer draft (step 6) | Review the plan as in step 2; run step 3 if needed |
+| 4 | `approve_latest` | Waits for `r4l5-installer-latest` | Run acceptance (step 7) and re-run the proposer (step 5) |
+| 5 | `publish_latest` | Publishes by release id (step 8), holding the x64 lock | — |
+
+Then do steps 9 and 10 by hand. For aarch64, run its steps 1, 2 and 4 by hand around the
+coordinator (`RELEASING.md` § Both platforms with the coordinator).
+
+**Never re-run the coordinator or any job in it.** If a run fails, follow `RELEASING.md` §3.
+
 ## Rules (memorize these)
 
 - Dispatch only from `main`, with values copied from recorded outputs.
 - **Never re-run a failed promote** or any of its jobs.
+- **Never re-run the coordinator** or any job in it. Continue by hand or start a fresh
+  coordinator run (`RELEASING.md` §3).
 - **Never delete `R4L5-gem-bundle-x64-mingw-ucrt.zip`**, or any candidate a live manifest or
   a restorable rollback references. Since 040.006.009 the aarch64 manifest downloads from
   `R4L5-gem-bundle-aarch64-mingw-ucrt-candidate-46933408785-1`, and its genesis candidate
