@@ -2,7 +2,7 @@
 
 *Authority: [`docs/RUBY-FLOORS.md`](https://github.com/elanthia-online/Ruby4Lich5/blob/main/docs/RUBY-FLOORS.md).
 Code: `lib/ruby4lich5/ruby_floor_baseline.rb`, `bin/derive_ruby_floor_baseline.rb`.
-Verified at `72381b4`.*
+Verified at `615cf07`.*
 
 ## The problem floors solve
 

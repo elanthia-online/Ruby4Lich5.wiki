@@ -1,7 +1,7 @@
 # Package policy: `minimum` and `self_build_equivalent`
 
 *Authority: [`docs/PACKAGE-POLICY.md`](https://github.com/elanthia-online/Ruby4Lich5/blob/main/docs/PACKAGE-POLICY.md).
-Code: `lib/ruby4lich5/package_policy.rb`. Verified at `72381b4`.*
+Code: `lib/ruby4lich5/package_policy.rb`. Verified at `615cf07`.*
 
 Every manifest package names the exact `version` a repair installs. Two optional keys can
 relax Lich's startup check. **Lich 5.25.0+** reads them. Older Lich ignores them and stays

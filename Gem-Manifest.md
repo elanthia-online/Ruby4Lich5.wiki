@@ -1,6 +1,6 @@
 # Gem manifest
 
-*Verified against the live x64 manifest (`sha256:29977af2...`) and `main` at `72381b4`.
+*Verified against the live x64 manifest (`sha256:fa13b11f...`, 040.006.009) and `main` at `615cf07`.
 Producer code: `lib/ruby4lich5/gem_manifest_generator.rb`, `gem_manifest_validator.rb`.
 Consumer spec: lich-5 `docs/dependency-recovery/windows-r4l5-gem-manifest.md`.*
 
@@ -21,6 +21,8 @@ There is **one manifest per platform**, each on its own production tag (decided 
 Each manifest has exactly one target today.
 
 ## Shape
+
+Illustrative (versions and URLs are examples, not the live values):
 
 ```jsonc
 {
@@ -67,9 +69,9 @@ Each manifest has exactly one target today.
 | `unit.artifact` | One download per unit. `archive` is `gem` (a single `.gem`) or `zip` (a bundle of several gems). |
 | `unit.packages[]` | Every gem inside, with exact `version`, `filename` and `sha256`. Optional `minimum` and `self_build_equivalent`; see [Package policy](Package-Policy). |
 | `unit.install_order` | Dependencies first. |
-| `unit.lich_versions` | *(Ranged units only.)* `min_inclusive` / `max_exclusive` Lich versions this unit applies to. |
+| `unit.lich_versions` | *(Ranged units only.)* `min_inclusive` / `max_exclusive` Lich versions this unit applies to. Ranged units also carry `legacy_unit`, the id of the closure they replace. |
 | `unit.lifecycle` | *(Obsolete units only.)* `state: obsolete`, optional `until_date` / `floor_lich_version`. |
-| `target.range_reader`, `target.withdrawals` | Lifecycle bookkeeping; withdrawal decisions are carried forward from the predecessor. See [Gem lifecycle](Gem-Lifecycle-and-Retirement). |
+| `target.range_reader`, `target.withdrawals`, `target.withdrawn_members`, `target.withdrawal_members` | Lifecycle bookkeeping; withdrawal decisions are carried forward from the predecessor. See [Gem lifecycle](Gem-Lifecycle-and-Retirement). |
 
 ## Today's x64 units (15)
 
@@ -88,7 +90,7 @@ Each manifest has exactly one target today.
 Notice that `concurrent-ruby` appears in three units. Shared closures matter a lot for
 [retirement](Gem-Lifecycle-and-Retirement).
 
-Where the 15 artifacts live (040.006.009): 7 on the immutable candidate prerelease, 4 on
+Where the 15 artifacts live (040.006.009): 7 on the run-numbered candidate prerelease, 4 on
 rubygems.org, and **4 on the production tag's `R4L5-gem-bundle-x64-mingw-ucrt.zip`**. That zip is mutable
 in principle, so **never delete or replace it**. [#70](https://github.com/elanthia-online/Ruby4Lich5/issues/70)
 (D5) proposes requiring immutable URLs.

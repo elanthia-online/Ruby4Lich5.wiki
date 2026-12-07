@@ -1,8 +1,8 @@
 # Runtime contract
 
 *Verified against `lib/ruby4lich5/runtime_contract.rb`, `vendor/lich5/runtime_gem_contract.rb`
-and the live x64 manifest. Consumer-side spec: lich-5
-`docs/dependency-recovery/windows-r4l5-gem-manifest.md`.*
+and the live x64 manifest, at `615cf07` (contract source lich-5 `837ff41`). Consumer-side
+spec: lich-5 `docs/dependency-recovery/windows-r4l5-gem-manifest.md`.*
 
 ## What it is
 
@@ -32,7 +32,7 @@ Gemfile plugins. Both sides run the same code.
 | `gemfile_sha256`, `lock_sha256` | Raw digests of that commit's Gemfile and lock (provenance). |
 | `reader_sha256` | Digest of `runtime_gem_contract.rb`. |
 | `recovery_consumer` | `{commit, sha256, policy_sha256}` of the ranged recovery consumer and range policy. |
-| `ruby_installer_version` | The build's RubyInstaller, e.g. `4.0.9-1`. |
+| `ruby_installer_version` | The build's RubyInstaller, e.g. `4.0.10-1`. |
 | `ruby_inventory` | **Floors**: `ruby_version`/`ruby_abi`/`platform` of the build, but `gems` from the baseline RubyInstaller (4.0.0-1). |
 | `measured_ruby_inventory` | The build Ruby's exact gem capture (provenance only; Lich doesn't read it). |
 | `expected_packages` | Packages the resolved runtime closure needs. |
@@ -57,6 +57,9 @@ changing any applicable version, checksum or requirement does.
 - `lib/recovery_unit_policy.rb` equals the vendored copy ("... range policy differs ...");
 - `lib/dependency_recovery.rb` equals `vendor/lich5/dependency_recovery-ranged.rb`
   ("... recovery differs from reviewed range consumer");
+- `lib/gemcheck.rb` equals `vendor/lich5/gemcheck-ranged.rb` ("selected lich-5 startup checker
+  differs from reviewed gemcheck"). It is pinned whole because its `startup_groups` decide the
+  startup sets the ranged gate recovers;
 - the archive reader (`lib/archive*.rb`) matches `vendor/lich5/ranged-source.json`;
 - `lib/version.rb` has a valid `LICH_VERSION`, and its `REQUIRED_RUBY` equals the floor
   baseline's Ruby;
@@ -65,7 +68,11 @@ changing any applicable version, checksum or requirement does.
 
 **Important:** this checks file **contents**, not the commit SHA. Any lich-5 commit whose
 reviewed files are identical is accepted, even one that isn't the `contract-source.json`
-commit. (Genesis was built from the v5.25.0 tag while the pin was `ef9059e`.) See
+commit. (Genesis was built from the v5.25.0 tag while the pin was `ef9059e`.) Since #111 the
+reviewed files include `gemcheck.rb`, and **no published lich-5 tag passes the factory today**:
+the pinned `gemcheck.rb` (`3dead4a5...`, lich-5 `837ff41`) differs from v5.25.0's and
+v5.25.1's. Build from `837ff41` (or a later commit whose reviewed files are identical) until
+a release contains it. See
 [Supported Lich clients § Re-pinning](Supported-Lich-Clients#re-pinning-the-contract-source).
 
 ## How lich-5 enforces it

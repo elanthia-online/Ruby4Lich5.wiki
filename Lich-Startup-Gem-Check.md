@@ -3,7 +3,8 @@
 *What happens on the Lich side. The authority is lich-5's
 [`docs/dependency-recovery/windows-r4l5-gem-manifest.md`](https://github.com/elanthia-online/lich-5/blob/main/docs/dependency-recovery/windows-r4l5-gem-manifest.md),
 `lib/gemcheck.rb`, `lib/dependency_recovery.rb` and `lib/accepted_gem_policy.rb`.
-Verified against lich-5 `main` (5.25.0).*
+Verified against lich-5 `main` `837ff41` (5.25.1 plus #2514 and #2545, which are in lich-5
+after 5.25.1 and unreleased).*
 
 ## In one sentence
 
@@ -44,10 +45,27 @@ Lich accepts only:
    **floors** ([Ruby floors](Ruby-Floors)). Lich **cannot repair these**. You get one error
    naming every gem below its floor and telling you to install or reinstall Ruby4Lich5.
 
+**Offline (5.25.1+):** if the manifest can't be downloaded, Lich checks against the last
+accepted manifest it saved, or failing that only for missing gems. It never repairs without a
+live manifest.
+
+**Skipping the check (in lich-5 after 5.25.1, unreleased; lich-5 #2514):** start with
+`--bypass-gemcheck`, or set `LICH_BYPASS_GEMCHECK` to anything except empty, `0`, `false`,
+`no` or `off`. Lich then doesn't check, pin or repair gems.
+
 ## What a repair does
 
 If something is missing or below its floor:
-1. Lich asks for consent.
+1. Lich asks for consent. If the prompt is declined, times out (120 s) or can't be shown,
+   nothing is installed and Lich exits:
+   - **5.24.0 through 5.25.1** say only "Required gems … not installed. Exiting.", even when the
+     gems are installed and only need a version repair. The reason is in
+     `lich5-missing-gems.log`.
+   - **In lich-5 after 5.25.1 (unreleased; lich-5 #2545)** the notice gives the reason (not
+     answered within 2 minutes, declined, or prompt unavailable). It lists not-installed gems
+     apart from installed ones ("need a version repair" on the accepted-version path,
+     otherwise "need a repair") and names `lich5-missing-gems.log`. The log entry starts
+     "No gem repair ran: <reason>." macOS Bundler consent uses the same notice.
 2. It downloads the unit's artifact from the manifest's URL and verifies its SHA-256.
 3. Native units are installed by a **detached helper process**, because a running Ruby can't
    replace DLLs it has loaded.
@@ -63,7 +81,7 @@ one package changed.
 | before 5.19.0 | Not a Ruby4Lich5 recovery consumer |
 | 5.19.0 - 5.23.x | Legacy recovery: fails only if a gem is **missing**, then repairs from the manifest |
 | 5.24.0+ | Full enforcement as above (`AcceptedGemPolicy`) |
-| 5.25.0+ | Also reads `minimum`, `self_build_equivalent` and `LICH_GEM_MANIFEST_URL`-driven ARM recovery |
+| 5.25.0+ | Also reads `minimum` and `self_build_equivalent`. (`LICH_GEM_MANIFEST_URL` exists since 5.19.0; the ARM manifest is checked only for 5.25.0 and 5.25.1.) |
 
 Ruby4Lich5 keeps all of these working. See [Supported Lich clients](Supported-Lich-Clients).
 

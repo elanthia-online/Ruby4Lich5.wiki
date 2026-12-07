@@ -1,7 +1,7 @@
 # Gem factory
 
 *`.github/workflows/ruby4-bundled-gems-suite.yml` ("Build Ruby4 Bundled Gems Suite"), about 2,300
-lines, plus `lib/ruby4lich5/*` and `bin/*`. Verified at `72381b4`.*
+lines, plus `lib/ruby4lich5/*` and `bin/*`. Verified at `615cf07`.*
 
 ## What it does
 
@@ -86,7 +86,7 @@ Bundled upstream test suites are run best-effort and reported, **never** used as
    lifecycle policy against the accepted predecessor and the package policy (`minimum`,
    `self_build_equivalent`).
 2. **Validate every candidate unit with pinned lich-5 recovery.**
-3. **Publish the immutable candidate** `R4L5-gem-bundle-<platform>-candidate-<run id>-<attempt>`
+3. **Publish the run-numbered candidate** `R4L5-gem-bundle-<platform>-candidate-<run id>-<attempt>`
    as a prerelease, then **verify every asset digest** after upload.
 
    For genesis, it first proves the production release is absent (HTTP 404 for both the

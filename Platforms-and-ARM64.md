@@ -2,7 +2,7 @@
 
 *`config/platforms.json`, [`docs/PLATFORM-GENESIS.md`](https://github.com/elanthia-online/Ruby4Lich5/blob/main/docs/PLATFORM-GENESIS.md),
 planner issue [#62](https://github.com/elanthia-online/Ruby4Lich5/issues/62).
-Status as of 2026-11-20.*
+Status as of 2026-12-07.*
 
 ## Supported platforms
 
@@ -53,8 +53,9 @@ administrator-gated path for exactly that case.
 1. **Publish:** factory with `platform=aarch64-mingw-ucrt`, `genesis=true`, `publish=true`,
    blank `accepted-candidate-tag`, and `lich5-commit` = the v5.25.0 commit.
    - Run 44416075824 → candidate `R4L5-gem-bundle-aarch64-mingw-ucrt-candidate-44416075824-1`.
-2. **Inspect:** `mode=inspect`, `genesis=true`. Only `ranged` recovers; `current`/`oldest`
-   write skip markers. `live_sha256` must be `absent`. Record the x64 digest too.
+2. **Inspect:** `mode=inspect`, `genesis=true`. Only `ranged` recovered (since #111
+   `ranged-default` and `ranged-default-gtk` recover too); `current`/`oldest` write skip
+   markers. `live_sha256` must be `absent`. Record the x64 digest too.
    - Run 44419667462.
 3. **Promote:** `mode=promote`, `genesis=true`, the same hashes, `live-sha256=absent`,
    `genesis-confirm=R4L5-gem-bundle-aarch64-mingw-ucrt`. Approve the deployment.
@@ -97,11 +98,12 @@ before retrying.
 | R6 | Genesis path | done (#80-#82, #85, #86) |
 | R6d | Register 5.25.0, aarch64 `soak` | done (#93) |
 | — | **Genesis promotion** | **done 2026-11-19** |
-| **R7** | **Soak** with volunteers | **starting** |
-| L2 (lich-5) | Pick the manifest URL by platform (`Gem::Platform.local`) instead of the hardwired x64 URL | after R7 |
-| L3 (lich-5) | ARM contract lane in lich-5 CI | after R7 |
+| — | Ranged gate recovers the real startup sets (`ranged-default`, `ranged-default-gtk`) | done (#111, closes #59) |
+| **R7** | **Soak** with volunteers | **running**: 1 of 3 volunteers (existing install, passed); stopping rule undecided |
+| L2 (lich-5) | Pick the manifest URL by platform (`Gem::Platform.local`) instead of the hardwired x64 URL | not opened (can merge before R7 ends; ships after) |
+| L3 (lich-5) | ARM contract lane in lich-5 CI | not opened |
 | — | Proposer, provenance workflow, pin audit for platform 2 | open |
-| R8 | Release coordinator (#53) | later |
+| R8 | Coordinator runs both lanes | unblocked (#53 closed by #112); waits on the first live x64 coordinator run |
 | — | ARM installer | replaced by the bootstrap installer design (#70) |
 
 ### R7 soak: how to help

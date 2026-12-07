@@ -1,7 +1,7 @@
 # Curated gem registry
 
 *`config/curated-gems.json`, validated by `lib/ruby4lich5/curated_gem_registry.rb` (exposed to
-the rest of the code as `KnownNativeGems`). Verified at `72381b4`.*
+the rest of the code as `KnownNativeGems`). Verified at `615cf07`.*
 
 ## What it is
 
@@ -45,7 +45,7 @@ A gem that shows up in a resolved closure but isn't in the registry fails the bu
 | `bundle_default` | Boolean. The set of `true` entries must equal lich-5's runtime roots + `gtk3`, or `RuntimeContract` refuses. |
 | `build_role` | `gtk` (Ruby-GNOME suite: patched, normalized, built and rebuilt as one unit), `repack` (compile unchanged upstream source with `gem install`, then repack), `tooling` (build-time only, never shipped), `none`. |
 | `build_order` | Integer ≥ 0, `gtk` role only. Sets the order within the GTK build. |
-| `smoke_requires` | Non-empty array of require paths (no `..`). |
+| `smoke_requires` | Optional. If present, a non-empty array of require paths (no `..`). |
 | `targets.<platform>.<abi>.expected_classification` | `pure`, `native_pass_through` or `native_self_contained`. The factory **observes** the real classification and fails if it disagrees. |
 | `msys2_packages` | Self-contained only. MSYS2 packages to install for the build (and whose DLLs get vendored). |
 | `minimum` | Optional. See [Package policy](Package-Policy). |
@@ -84,7 +84,8 @@ binary, Ruby4Lich5 builds it rather than substituting a nearby version that has 
 - The file is compared **byte for byte** by the seed and merge-back specs in
   `spec/curated_gems_seed_spec.rb` (`CuratedGemsSeedBuilder`). Keep key order. Later reviewed
   keys such as `minimum` go **last**.
-- Adding a gem: one entry, with **every** platform's target. See [Recipes § Add a gem](Recipes#add-a-new-gem).
+- Adding a gem: one entry, with a target for every platform whose closure contains it
+  (normally all; `mini_portile2` is aarch64-only). See [Recipes § Add a gem](Recipes#add-a-new-gem).
 - Changing a classification (e.g. sqlite3 on aarch64 becoming pass-through once upstream
   ships ARM binaries) changes `self_build_equivalent` eligibility. See
   [Package policy § Transitions](Package-Policy#historical-flags-and-transitions).

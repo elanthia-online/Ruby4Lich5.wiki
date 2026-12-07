@@ -2,7 +2,7 @@
 
 *Code: `lib/ruby4lich5/lifecycle_policy.rb`, lich-5 `lib/recovery_unit_policy.rb`.
 Design and test results: [#70 Part 2](https://github.com/elanthia-online/Ruby4Lich5/issues/70).
-Verified at `72381b4`, where **`config/gem-lifecycle.json` is empty**.*
+Verified at `615cf07`, where **`config/gem-lifecycle.json` is empty**.*
 
 > **Read this before removing any gem from lich-5's Gemfile.** Removing a gem is the hardest
 > change in this system. Several of the planned safety guards haven't landed yet.

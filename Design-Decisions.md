@@ -140,6 +140,9 @@ installer workflow at the curated set; exclude redundant default/bundled gems pe
   remains sufficient per real historical experience; the Phase 2 §5 bundled-test-suite
   reuse is the answer to "prove it works," not a second mechanism).
 
+> **Update (2026-12):** Smoke runs in its own job on a clean runner with no MSYS2
+> (`smoke_ruby4_bundled_gems_suite`); see [Gem factory](Gem-Factory#job-3-smoke_ruby4_bundled_gems_suite-a-fresh-runner).
+
 > **Update (2026-12):** Code signing is now tracked in [#60](https://github.com/elanthia-online/Ruby4Lich5/issues/60) (SignPath Foundation).
 
 ## Phase 6 decisions (resolved)
