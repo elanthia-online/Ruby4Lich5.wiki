@@ -29,22 +29,26 @@ replaces lich-5#2309's lenient fallback.
   GTK 4.4.0.
 
 **Next:**
-1. **R7 soak.** Volunteers on Lich 5.25.0 or 5.25.1 + native ARM Ruby opt in with
-   `LICH_GEM_MANIFEST_URL`; `site/install.ps1 -UseArmManifest` sets this (#98). The stopping
-   rule must be decided first. Proposed: ≥3 machines, fresh + existing installs, 7 clean days
-   each, no repair loop, GTK working.
-2. End the soak: take `v5_25_0` and `v5_25_1` out of `soak`.
-3. **L2 (lich-5):** choose the manifest URL by `Gem::Platform.local`.
+1. **R7 soak: ended 2026-12-07** on two machines (an existing install on a Surface Pro 11, and
+   a fresh install in a Windows 11 ARM VM). The fresh install found an all-users
+   RubyInstaller bug, fixed by lich-5#2549.
+2. **L2 (lich-5): merged** as lich-5#2550 on 2026-12-10, together with #2549 (lich-5 `0c375d6`).
+   The Ruby4Lich5 re-pin to `0c375d6` is #114.
+3. **Release:** merge #114, cut the Ruby4Lich5 release, then the lich-5 release containing
+   both. Register that release as an aarch64 `startup` client, and take `v5_25_0` and
+   `v5_25_1` out of `soak`. Volunteers then drop `LICH_GEM_MANIFEST_URL`.
 4. **L3 (lich-5):** an ARM contract lane in lich-5 CI.
 5. Make the proposer, provenance workflow and pin audit aware of platform 2.
 6. **ARM installer:** folded into #70.
 7. **R8:** the coordinator runs both lanes. Unblocked by #112; it waits on the first live x64
    coordinator run.
 
-**Next lich-5 release:** it ships lich-5#2545, a `gemcheck.rb` change already pinned at
-`837ff41`. Register it, and probably add it to `soak`, before the next promotion. Until then,
-no published lich-5 tag passes the factory: the pinned `gemcheck.rb` (sha256 `3dead4a5...`)
-differs from v5.25.0's and v5.25.1's, so build from `837ff41` or later.
+**Next lich-5 release:** it ships lich-5#2545 (`gemcheck.rb`), #2549 and #2550
+(`dependency_recovery.rb`, `gemcheck.rb`). #114 re-pins all of these at `0c375d6`. Register
+the release before the next promotion. Until then no published lich-5 tag passes the
+factory, because the pinned `gemcheck.rb` differs from v5.25.0's and v5.25.1's. Build from
+the pinned commit: `837ff41` until #114 merges, then `0c375d6` or any later commit whose
+reviewed files are identical (current `main` is).
 
 **Risk:** when L2 ships, ARM users jump from no enforcement to full enforcement.
 Hand-installed gems below the floors trigger a forced repair.

@@ -110,8 +110,9 @@ Options such as `--no-gtk` and `--dir` go after `bash -s --`, for example
   deletes folders without following junctions inside them. It stops before changing anything while
   Lich is running from that Ruby.
 - **Windows on ARM:** `-UseArmManifest` sets the user variable `LICH_GEM_MANIFEST_URL` to the ARM
-  gem manifest, which opts that machine in to the ARM soak ([#62](https://github.com/elanthia-online/Ruby4Lich5/issues/62); see [Platforms and ARM64](Platforms-and-ARM64)): Lich then enforces the ARM gem
-  versions at startup and repairs from them.
+  gem manifest ([#62](https://github.com/elanthia-online/Ruby4Lich5/issues/62); see [Platforms and ARM64](Platforms-and-ARM64)): Lich then enforces the ARM gem
+  versions at startup and repairs from them. Lich 5.25.1 and earlier need it; the next lich-5
+  release picks the ARM manifest on its own (L2), so the option is then unnecessary.
 - **DevKit (`-DevKit`):** also installs the RubyInstaller DevKit, MSYS2 and the MINGW toolchain,
   through `ridk install 1 2 3`, for compiling gems yourself. Lich doesn't need it. MSYS2 goes inside
   the Ruby folder, as with `Ruby4Lich5.exe`'s DevKit option, so uninstalling removes it. If ridk

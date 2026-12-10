@@ -3,8 +3,8 @@
 *What happens on the Lich side. The authority is lich-5's
 [`docs/dependency-recovery/windows-r4l5-gem-manifest.md`](https://github.com/elanthia-online/lich-5/blob/main/docs/dependency-recovery/windows-r4l5-gem-manifest.md),
 `lib/gemcheck.rb`, `lib/dependency_recovery.rb` and `lib/accepted_gem_policy.rb`.
-Verified against lich-5 `main` `837ff41` (5.25.1 plus #2514 and #2545, which are in lich-5
-after 5.25.1 and unreleased).*
+Verified against lich-5 `main` `cad1104` (5.25.1 plus #2514, #2545, #2549 and #2550, which
+are in lich-5 after 5.25.1 and unreleased).*
 
 ## In one sentence
 
@@ -16,12 +16,14 @@ them from Ruby4Lich5's approved artifacts.
 
 | Lich | Source |
 |---|---|
-| Default | `https://github.com/elanthia-online/Ruby4Lich5/releases/download/R4L5-gem-bundle-x64-mingw-ucrt/R4L5-gem-manifest.json` (`DependencyRecovery::DEFAULT_MANIFEST_URL`) |
+| Default, 5.25.1 and earlier | `https://github.com/elanthia-online/Ruby4Lich5/releases/download/R4L5-gem-bundle-x64-mingw-ucrt/R4L5-gem-manifest.json` (`DependencyRecovery::DEFAULT_MANIFEST_URL`), on every platform |
+| Default, next release (lich-5 `main` since #2550) | `.../R4L5-gem-bundle-<platform>/R4L5-gem-manifest.json` (`DependencyRecovery.default_manifest_url`). The platform comes from `RuntimeGemContract.runtime_platform`: native ARM64 Ruby (`aarch64-mingw-ucrt`) reads the ARM manifest, and everything else reads x64 |
 | Override | environment variable **`LICH_GEM_MANIFEST_URL`** |
 
-Today the default URL is x64 regardless of your platform. Native ARM64 users opt in to the
-ARM manifest with `LICH_GEM_MANIFEST_URL` (see [Platforms and ARM64](Platforms-and-ARM64)).
-lich-5 work item **L2** will pick the URL by platform automatically.
+Through 5.25.1 the default URL is x64 regardless of your platform, so native ARM64 users opt
+in to the ARM manifest with `LICH_GEM_MANIFEST_URL` (see [Platforms and ARM64](Platforms-and-ARM64)).
+lich-5 work item **L2** (#2550, merged 2026-12-10) picks the URL by platform, starting with
+the next lich-5 release. After that release the variable is no longer needed.
 
 Lich accepts only:
 - the target matching your **exact Ruby ABI and platform**;
@@ -81,7 +83,7 @@ one package changed.
 | before 5.19.0 | Not a Ruby4Lich5 recovery consumer |
 | 5.19.0 - 5.23.x | Legacy recovery: fails only if a gem is **missing**, then repairs from the manifest |
 | 5.24.0+ | Full enforcement as above (`AcceptedGemPolicy`) |
-| 5.25.0+ | Also reads `minimum` and `self_build_equivalent`. (`LICH_GEM_MANIFEST_URL` exists since 5.19.0; the ARM manifest is checked only for 5.25.0 and 5.25.1.) |
+| 5.25.0+ | Also reads `minimum` and `self_build_equivalent`. (`LICH_GEM_MANIFEST_URL` exists since 5.19.0; the ARM manifest is checked only for 5.25.0 and 5.25.1.) The next release reads the ARM manifest by default on native ARM64 Ruby (L2). |
 
 Ruby4Lich5 keeps all of these working. See [Supported Lich clients](Supported-Lich-Clients).
 

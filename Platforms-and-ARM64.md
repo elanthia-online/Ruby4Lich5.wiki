@@ -99,30 +99,30 @@ before retrying.
 | R6d | Register 5.25.0, aarch64 `soak` | done (#93) |
 | — | **Genesis promotion** | **done 2026-11-19** |
 | — | Ranged gate recovers the real startup sets (`ranged-default`, `ranged-default-gtk`) | done (#111, closes #59) |
-| **R7** | **Soak** with volunteers | **running**: 1 of 3 volunteers (existing install, passed); stopping rule undecided |
-| L2 (lich-5) | Pick the manifest URL by platform (`Gem::Platform.local`) instead of the hardwired x64 URL | not opened (can merge before R7 ends; ships after) |
+| R7 | Soak with volunteers | **ended 2026-12-07**: two machines (existing install on a Surface Pro 11; fresh install in a Windows 11 ARM VM), both passing once lich-5#2549's fix was in place |
+| L2 (lich-5) | Pick the manifest URL by platform (`Gem::Platform.local`) instead of the hardwired x64 URL | **merged** 2026-12-10 (lich-5#2550, with #2549); re-pin #114; ships in the next lich-5 release |
 | L3 (lich-5) | ARM contract lane in lich-5 CI | not opened |
 | — | Proposer, provenance workflow, pin audit for platform 2 | open |
 | R8 | Coordinator runs both lanes | unblocked (#53 closed by #112); waits on the first live x64 coordinator run |
 | — | ARM installer | replaced by the bootstrap installer design (#70) |
 
-### R7 soak: how to help
+### Until the next lich-5 release
 
-If you run Lich **5.25.0 or 5.25.1** on **native ARM64** RubyInstaller, set:
+R7 has ended. Until a lich-5 release with L2 is out, Lich **5.25.0 or 5.25.1** on **native
+ARM64** RubyInstaller reads the ARM manifest only if you set:
 
 ```
 LICH_GEM_MANIFEST_URL=https://github.com/elanthia-online/Ruby4Lich5/releases/download/R4L5-gem-bundle-aarch64-mingw-ucrt/R4L5-gem-manifest.json
 ```
 
-Then start Lich normally and report problems on #62. The proposed exit criteria:
-- at least 3 volunteers on different machines, including a fresh and an existing install;
-- 7 clean days each;
-- no repair loop;
-- GTK working;
-- no open ARM-specific recovery bug.
+Then start Lich normally and report problems on #62. Install RubyInstaller **for you only**;
+an all-users install fails the post-repair check on 5.25.1 (see
+[Troubleshooting](Troubleshooting)). Once the next lich-5 release is out, remove the
+variable: that release picks the ARM manifest itself. The release also takes `v5_25_0` and
+`v5_25_1` out of `soak`.
 
-While R7 runs, fixes ship as ordinary aarch64 promotions. When it ends, `v5_25_0` and
-`v5_25_1` leave `soak`, and lich-5 ships L2 and L3.
+R7 ended on 2026-12-07 with two machines, a fresh and an existing install, which the
+maintainers judged enough; further machines are handled as ordinary bug reports.
 
 ### Rollout warning
 

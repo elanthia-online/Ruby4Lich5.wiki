@@ -70,9 +70,9 @@ factory and installer build don't refuse other branches, but a release must neve
   needs a re-pin before the factory builds against that commit. If `startup_groups` or
   `required_dependencies` changed, check `Ruby4Lich5::StartupGroups.sets_for` and add any new
   `ranged-<groups>` leg to the `recover` matrix. See `RELEASING.md` § Before you start.
-  **Today no published lich-5 tag passes the factory:** the pinned `gemcheck.rb` (sha256
-  `3dead4a5...`, lich-5 `837ff41`) differs from v5.25.0's and v5.25.1's. Build from `837ff41`
-  or later until the next lich-5 release.
+  **Today no published lich-5 tag passes the factory:** the pinned `gemcheck.rb` differs from
+  v5.25.0's and v5.25.1's. Build from the pinned commit (`837ff41` until #114 merges, then
+  `0c375d6` or a later commit with identical reviewed files) until the next lich-5 release.
 - **Accepted candidate (`ACCEPTED`)**, optional, for reuse. It must be the candidate whose
   manifest is live now:
   ```sh

@@ -61,6 +61,7 @@ See [Release runbook § Rules](Release-Runbook#rules-memorize-these).
 | 2026-12-02 | Ruby 4.0.10 (#102), Ruby-GNOME 4.4.0 (#104), lich-5 re-pin and lockfile refresh (#103); 040.006.009 with both manifests promoted together (#101). |
 | 2026-12-03 | lich-5 5.25.1 registered as a startup client and soaked on aarch64 (#107). Release runbook updated from the 040.006.009 release (#106). lich-5 consumer re-pinned to `7c8d706` for lich-5#2524's `dependency_recovery.rb` change (#108). |
 | 2026-12-05 | README rewritten as a user-facing overview (#110). |
-| 2026-12-07 | Token-free release coordinator (#112, closes #53; not yet run live). Ranged gate recovers the real startup sets, `gemcheck.rb` pinned whole at lich-5 `837ff41` (#111, closes #59). `install.sh` and `install.ps1` on GitHub Pages (#97, #98). |
+| 2026-12-07 | Token-free release coordinator (#112, closes #53; not yet run live). Ranged gate recovers the real startup sets, `gemcheck.rb` pinned whole at lich-5 `837ff41` (#111, closes #59). `install.sh` and `install.ps1` on GitHub Pages (#97, #98). R7 ARM soak ended on two machines. |
+| 2026-12-10 | lich-5#2549 (all-users RubyInstaller repair fix) and #2550 (L2: ARM64 reads its own manifest) merged; re-pin to lich-5 `0c375d6` opened (#114). |
 
 Ruby4Lich5 moved from the `Lich5` org to `elanthia-online`.

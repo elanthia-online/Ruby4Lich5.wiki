@@ -161,7 +161,8 @@ The legacy consumers (`config/recovery-consumers.json`) are released clients, so
 leaves them alone. #108 (`5f220a4`, lich-5#2524 → `7c8d706`) is the smallest model: only
 `dependency_recovery.rb` changed, so `reader_sha256` stayed the same and only the commit,
 the ranged sha256 and the fixture (plus its `lib/version.rb`) moved. `27b8049` (→ lich-5
-`837ff41`) is the same shape for a `gemcheck.rb`-only change.
+`837ff41`) is the same shape for a `gemcheck.rb`-only change. #114 (→ lich-5 `0c375d6`,
+lich-5#2549 and #2550) moves both `dependency_recovery.rb` and `gemcheck.rb`.
 
 Re-pinning and registering are independent. 5.25.0 was **registered** without a re-pin,
 because its policy sources were byte-identical to the `ef9059e` pins.

@@ -70,9 +70,9 @@ changing any applicable version, checksum or requirement does.
 reviewed files are identical is accepted, even one that isn't the `contract-source.json`
 commit. (Genesis was built from the v5.25.0 tag while the pin was `ef9059e`.) Since #111 the
 reviewed files include `gemcheck.rb`, and **no published lich-5 tag passes the factory today**:
-the pinned `gemcheck.rb` (`3dead4a5...`, lich-5 `837ff41`) differs from v5.25.0's and
-v5.25.1's. Build from `837ff41` (or a later commit whose reviewed files are identical) until
-a release contains it. See
+the pinned `gemcheck.rb` differs from v5.25.0's and v5.25.1's. Build from the pinned commit
+(`837ff41`; `0c375d6` once #114 merges, which re-pins for lich-5#2549 and #2550) or a later
+commit whose reviewed files are identical, until a release contains it. See
 [Supported Lich clients § Re-pinning](Supported-Lich-Clients#re-pinning-the-contract-source).
 
 ## How lich-5 enforces it
